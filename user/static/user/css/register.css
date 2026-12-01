@@ -1,0 +1,232 @@
+.register-page {
+  --register-text: #f5f7ff;
+  --register-muted: #aeb9ce;
+  --register-border: rgba(179, 193, 231, .16);
+  max-width: 1160px;
+  padding-block: clamp(1.5rem, 5vw, 4.5rem) 2rem;
+}
+.register-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(420px, 1.12fr);
+  overflow: hidden;
+  border: 1px solid var(--register-border);
+  border-radius: 1.35rem;
+  background: #11182a;
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, .3);
+}
+.register-intro {
+  position: relative;
+  display: flex;
+  min-height: 700px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(2rem, 4.2vw, 3.75rem);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 18% 82%, rgba(35, 183, 199, .16), transparent 36%),
+    radial-gradient(ellipse at 94% 8%, rgba(129, 111, 240, .25), transparent 42%),
+    linear-gradient(150deg, #1a2846, #15192e 76%);
+}
+.register-intro::before,
+.register-intro::after {
+  position: absolute;
+  z-index: -1;
+  right: -9rem;
+  bottom: -12rem;
+  width: 29rem;
+  aspect-ratio: 1;
+  border: 1px solid rgba(164, 185, 255, .12);
+  border-radius: 50%;
+  content: "";
+}
+.register-intro::after { right: -5rem; bottom: -8rem; width: 21rem; }
+.register-brand-mark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid rgba(190, 207, 255, .26);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(121, 152, 255, .28), rgba(151, 113, 237, .2));
+  color: #e7ebff;
+  font-size: .9rem;
+  font-weight: 850;
+  letter-spacing: .05em;
+}
+.register-kicker,
+.register-step {
+  color: #aebeff;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.register-kicker { margin-top: 3.3rem; }
+.register-intro h2 {
+  max-width: 390px;
+  margin: .85rem 0 1rem;
+  color: var(--register-text);
+  font-size: clamp(2rem, 3.5vw, 3.1rem);
+  font-weight: 780;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+.register-intro-copy {
+  max-width: 385px;
+  margin: 0;
+  color: #bac5db;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.register-benefits {
+  display: grid;
+  gap: 1.35rem;
+  margin: 2.4rem 0;
+  padding: 0;
+  list-style: none;
+}
+.register-benefits li { display: flex; align-items: flex-start; gap: .9rem; }
+.register-benefits li > span:first-child {
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(165, 184, 255, .2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .045);
+  color: #b6c4ff;
+  font-size: .68rem;
+  font-weight: 800;
+}
+.register-benefits li > span:last-child { display: grid; gap: .28rem; padding-top: .05rem; }
+.register-benefits strong { color: #edf1ff; font-size: .9rem; font-weight: 700; }
+.register-benefits small { color: #aeb9ce; font-size: .8rem; line-height: 1.5; }
+.register-note {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  color: #bec9df;
+  font-size: .8rem;
+}
+.register-note span { color: #75e0bd; font-weight: 800; }
+.register-card { padding: clamp(2rem, 4.5vw, 4.25rem); background: #111827; }
+.register-card-heading { margin-bottom: 1.8rem; }
+.register-card-heading h1 {
+  margin: .55rem 0 .45rem;
+  color: var(--register-text);
+  font-size: clamp(1.9rem, 3.5vw, 2.45rem);
+  font-weight: 780;
+  letter-spacing: -.05em;
+}
+.register-card-heading p { margin: 0; color: var(--register-muted); font-size: .92rem; }
+.register-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+}
+.register-field { min-width: 0; margin-bottom: 1rem; }
+.register-field-username,
+.register-field-email,
+.register-field-password1,
+.register-field-password2,
+.register-errors,
+.register-submit { grid-column: 1 / -1; }
+.register-field .form-label { margin-bottom: .45rem; color: #e2e8f6; font-size: .82rem; font-weight: 650; }
+.register-field .form-control {
+  min-height: 48px;
+  border-color: #34415b;
+  border-radius: .72rem;
+  background: #0c1220;
+  color: #f4f6ff;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.register-field .form-control:hover { border-color: #526183; }
+.register-field .form-control:focus {
+  border-color: #91a5ff;
+  background: #0d1424;
+  box-shadow: 0 0 0 .22rem rgba(113, 146, 255, .16);
+}
+.register-field .form-text { margin-top: .45rem; color: #94a1ba; font-size: .72rem; line-height: 1.5; }
+.register-field-password1 .form-text ul { display: grid; gap: .28rem; margin: .5rem 0 0; padding-left: 1.05rem; }
+.register-field-password1 .form-text li::marker { color: #879dff; }
+.register-field-errors { margin-top: .4rem; color: #ff9aab; font-size: .78rem; }
+.register-field-errors ul { margin: 0; padding-left: 1.1rem; }
+.register-errors { margin-bottom: 1rem; }
+.register-submit {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  margin-top: .25rem;
+  border: 0;
+  border-radius: .72rem;
+  background: linear-gradient(105deg, #6689f2, #8567dc);
+  box-shadow: 0 .65rem 1.5rem rgba(91, 103, 210, .2);
+  font-size: .92rem;
+  font-weight: 700;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.register-submit:hover { transform: translateY(-1px); box-shadow: 0 .8rem 1.8rem rgba(91, 103, 210, .32); }
+.register-submit span { font-size: 1.15rem; }
+.register-signin { margin: 1.25rem 0 0; color: #aeb9ce; font-size: .84rem; text-align: center; }
+.register-signin a { color: #b7c5ff; font-weight: 700; text-decoration: none; }
+.register-signin a:hover { color: #fff; text-decoration: underline; }
+.register-security {
+  display: flex;
+  justify-content: center;
+  gap: .45rem;
+  margin: 1.25rem 0 0;
+  color: #8390a9;
+  font-size: .72rem;
+  text-align: center;
+}
+.register-security span { color: #83dcb9; }
+html[data-theme="light"] .register-layout { border-color: #dce2ef; background: #fff; box-shadow: 0 1.5rem 4rem rgba(44, 58, 91, .12); }
+html[data-theme="light"] .register-card { background: #fff; }
+html[data-theme="light"] .register-card-heading h1 { color: #18233d; }
+html[data-theme="light"] .register-card-heading p,
+html[data-theme="light"] .register-signin { color: #66728a; }
+html[data-theme="light"] .register-field .form-label { color: #273550; }
+html[data-theme="light"] .register-field .form-control { border-color: #cbd4e4; background: #fbfcff; color: #1b2740; }
+html[data-theme="light"] .register-field .form-control:focus { border-color: #7189e8; background: #fff; }
+html[data-theme="light"] .register-field .form-text { color: #69758b; }
+html[data-theme="light"] .register-security { color: #6d7890; }
+@media (max-width: 991.98px) {
+  .register-layout { grid-template-columns: 1fr; max-width: 680px; margin-inline: auto; }
+  .register-intro { min-height: auto; padding: 1.6rem 2rem; }
+  .register-kicker { margin-top: 1.5rem; }
+  .register-intro h2 { max-width: 540px; font-size: 2.15rem; }
+  .register-intro-copy { max-width: 540px; }
+  .register-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin: 1.5rem 0; }
+  .register-benefits li { display: grid; gap: .55rem; }
+  .register-benefits li > span:last-child { gap: .25rem; }
+  .register-benefits small { font-size: .73rem; }
+  .register-note { margin-top: .3rem; }
+  .register-card { padding: 2rem; }
+}
+@media (max-width: 575.98px) {
+  .register-page { width: min(100% - 1rem, 480px); padding-top: .75rem; }
+  .register-layout { border-radius: 1rem; }
+  .register-intro { padding: 1.35rem; }
+  .register-kicker { margin-top: 1.1rem; font-size: .62rem; }
+  .register-intro h2 { font-size: 1.85rem; }
+  .register-intro-copy { font-size: .88rem; }
+  .register-benefits { grid-template-columns: 1fr; gap: .9rem; margin: 1.25rem 0; }
+  .register-benefits li { display: flex; }
+  .register-benefits small { font-size: .76rem; }
+  .register-card { padding: 1.35rem; }
+  .register-form { grid-template-columns: 1fr; }
+  .register-field { grid-column: 1 / -1; }
+  .register-field-first_name,
+  .register-field-last_name { margin-bottom: .85rem; }
+  .register-card-heading { margin-bottom: 1.35rem; }
+  .register-card-heading h1 { font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-field .form-control,
+  .register-submit { transition: none; }
+}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Discover communities · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+  <div>
+    <div class="eyebrow">COMMUNITY DIRECTORY</div>
+    <h1 class="h3 mb-1">Discover communities</h1>
+    <p class="text-muted mb-0">Browse public servers and find a community that fits your games.</p>
+  </div>
+  {% if user.is_authenticated %}
+    <a class="btn btn-primary" href="{% url 'community:create' %}">Create server</a>
+  {% endif %}
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-7">
+        <label class="form-label small text-uppercase text-muted">Search</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search by server name">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-uppercase text-muted">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-outline-light w-100">Apply</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for server in servers %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                {{ server.name|slice:':1'|upper }}
+              </div>
+              <div>
+                <h2 class="h5 mb-0">{{ server.name }}</h2>
+                <div class="small text-muted">{{ server.get_category_display }}</div>
+              </div>
+            </div>
+            {% if server.is_public %}
+              <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">Public</span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Private</span>
+            {% endif %}
+          </div>
+
+          <p class="text-muted flex-grow-1 mb-3">{{ server.description|default:"A community for players and creators." }}</p>
+
+          <div class="d-flex justify-content-between text-muted small mb-3">
+            <span>{{ server.member_count }} members</span>
+            <span>{{ server.channels.count }} channels</span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-auto">
+            <a class="btn btn-outline-light flex-grow-1" href="{% url 'community:server' server.slug %}">View server</a>
+            {% if user.is_authenticated %}
+              {% if server.is_banned %}
+                <span class="btn btn-outline-secondary disabled" aria-disabled="true">Access restricted</span>
+              {% elif server.is_member %}
+                <form method="post" action="{% url 'community:leave' server.slug %}">
+                  {% csrf_token %}
+                  <button class="btn btn-outline-light" type="submit">Joined · Leave server</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'community:join' server.slug %}">
+                  {% csrf_token %}
+                  <button class="btn btn-primary" type="submit">Join server</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <a class="btn btn-primary" href="{% url 'user:login' %}?next={% url 'community:server' server.slug %}">Sign in to join</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="empty-state">
+        {% if search or selected_category %}
+          <div class="eyebrow">NO MATCHES</div>
+          <h2 class="h5 mt-2">No communities match these filters</h2>
+          <p>Try a different search or category to see more public servers.</p>
+          <a class="btn btn-outline-light" href="{% url 'community:discover' %}">Clear filters</a>
+        {% else %}
+          <div class="eyebrow">COMMUNITY DIRECTORY</div>
+          <h2 class="h5 mt-2">No public communities are listed yet</h2>
+          <p>Check back later, or start a community of your own.</p>
+          {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'community:create' %}">Create a server</a>{% endif %}
+        {% endif %}
+        </div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if servers.paginator.num_pages > 1 %}
+  <nav class="mt-4" aria-label="Server pagination">
+    <ul class="pagination justify-content-center">
+      {% if servers.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ servers.previous_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">Previous</a></li>
+      {% endif %}
+      {% for page_num in servers.paginator.page_range %}
+        {% if page_num == servers.number %}
+          <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+        {% else %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_num }}{% if search %}&q={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ page_num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if servers.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ servers.next_page_number }}{% if search %}&q={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

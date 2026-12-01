@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Servers · PlayTrace{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div><div class="eyebrow">YOUR COMMUNITIES</div><h1 class="h3 mb-1">My Servers</h1><p class="text-muted mb-0">Servers you have joined or created.</p></div>
+  <a class="btn btn-outline-light" href="{% url 'community:discover' %}">Discover communities</a>
+</div>
+<div class="row g-3">
+  {% for membership in memberships %}
+    <div class="col-md-6 col-xl-4">
+      <a class="card border-0 shadow-sm h-100 text-decoration-none text-reset" href="{% url 'community:server' membership.server.slug %}">
+        <div class="card-body">
+          <h2 class="h5">{{ membership.server.name }}</h2>
+          <p class="text-muted mb-2">{{ membership.server.description|default:"A PlayTrace community."|truncatewords:24 }}</p>
+          <span class="small text-muted">{{ membership.server.member_count }} members</span>
+        </div>
+      </a>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body text-center py-5">
+      <h2 class="h5">You have not joined a server yet</h2>
+      <p class="text-muted">Explore communities and find your people.</p>
+      <a class="btn btn-primary" href="{% url 'community:discover' %}">Discover communities</a>
+    </div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

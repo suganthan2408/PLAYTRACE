@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}PlayTrace Shorts{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div><div class="eyebrow">QUICK PLAY</div><h1 class="h3 mb-0">Shorts</h1></div>
+  {% if creator_channels %}<a class="btn btn-primary" href="{% url 'shorts:manage' %}">Creator Studio</a>{% endif %}
+</div>
+<form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body"><div class="row g-3 align-items-end">
+  <div class="col-md-7"><label for="short-search" class="form-label small text-uppercase text-muted">Search clips</label><input id="short-search" name="q" type="search" value="{{ search }}" class="form-control" placeholder="Title or hashtag"></div>
+  <div class="col-md-3"><label for="short-tag" class="form-label small text-uppercase text-muted">Hashtag</label><input id="short-tag" name="tag" value="{{ selected_tag }}" class="form-control" placeholder="#gaming"></div>
+  <div class="col-md-2"><button class="btn btn-outline-light w-100" type="submit">Filter</button></div>
+</div></div></form>
+
+<div class="row g-4">
+  {% for short in shorts %}
+    <div class="col-6 col-lg-4 col-xl-3">
+      <article class="card border-0 shadow-sm h-100 overflow-hidden">
+        <a class="d-block bg-dark" href="{% url 'shorts:detail' short.pk %}" aria-label="Watch {{ short.title }}">
+          {% if short.thumbnail %}<img src="{% url 'shorts:media' short.pk 'thumbnail' %}" alt="Thumbnail for {{ short.title }}" class="w-100" style="aspect-ratio:9/14;object-fit:cover;">{% else %}
+            <video class="w-100 d-block" preload="metadata" playsinline style="aspect-ratio:9/14;object-fit:cover;"><source src="{% url 'shorts:media' short.pk 'video' %}"></video>
+          {% endif %}
+        </a>
+        <div class="card-body p-3">
+          <h2 class="h6 mb-1"><a class="text-reset text-decoration-none" href="{% url 'shorts:detail' short.pk %}">{{ short.title }}</a></h2>
+          <div class="small text-muted mb-2">{{ short.creator.username }}{% if short.game %} · {{ short.game.title }}{% endif %}</div>
+          <div class="d-flex justify-content-between small text-muted"><span>{{ short.view_count }} views</span><span>{{ short.likes.count }} likes</span></div>
+          {% if short.hashtags %}<div class="small text-primary-emphasis mt-2">{{ short.hashtags }}</div>{% endif %}
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="empty-state">{% if search or selected_tag %}<div class="eyebrow">NO MATCHES</div><h2 class="h5 mt-2">No clips match those filters</h2><p>Try another title or hashtag to discover more moments.</p><a class="btn btn-outline-light" href="{% url 'shorts:feed' %}">Clear filters</a>{% else %}<div class="eyebrow">PLAYTRACE SHORTS</div><h2 class="h5 mt-2">No published clips yet</h2><p>Published gameplay moments will appear here when creators share them.</p>{% endif %}{% if creator_channels %}<a class="btn btn-primary" href="{% url 'shorts:upload' %}">Upload a clip</a>{% else %}<a class="btn btn-outline-light" href="{% url 'streams:discover' %}">Explore live streams</a>{% endif %}</div></div>
+  {% endfor %}
+</div>
+
+{% if shorts.paginator.num_pages > 1 %}<nav class="mt-4" aria-label="Shorts pagination"><ul class="pagination justify-content-center">
+  {% if shorts.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ shorts.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}">Previous</a></li>{% endif %}
+  {% for page_num in shorts.paginator.page_range %}{% if page_num == shorts.number %}<li class="page-item active"><span class="page-link">{{ page_num }}</span></li>{% else %}<li class="page-item"><a class="page-link" href="?page={{ page_num }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}">{{ page_num }}</a></li>{% endif %}{% endfor %}
+  {% if shorts.has_next %}<li class="page-item"><a class="page-link" href="?page={{ shorts.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}{% if selected_tag %}&tag={{ selected_tag|urlencode }}{% endif %}">Next</a></li>{% endif %}
+</ul></nav>{% endif %}
+{% endblock %}

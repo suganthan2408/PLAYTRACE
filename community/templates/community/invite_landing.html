@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Join {{ server.name }} · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-5 text-center">
+        <div class="eyebrow">SERVER INVITE</div>
+        <h1 class="h3 mb-3">You have been invited to {{ server.name }}</h1>
+        <p class="text-muted mb-4">
+          Join {{ server.name }} and take part in its community.
+        </p>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'community:invite' invite.code %}">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">Accept invite</button>
+          </form>
+        {% else %}
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a class="btn btn-primary" href="{% url 'user:login' %}?next={% url 'community:invite' invite.code %}">Sign in</a>
+            <a class="btn btn-outline-light" href="{% url 'community:discover' %}">Browse servers</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

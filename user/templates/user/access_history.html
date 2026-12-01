@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Access history · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container">
+  <div class="store-section-heading mt-0">
+    <div>
+      <div class="eyebrow">YOUR ACCOUNT</div>
+      <h1 class="h2 mt-2">Game access history</h1>
+      <p>A record of every game you have added to your library.</p>
+    </div>
+    <a class="btn btn-outline-light" href="{% url 'user:library' %}">Open library</a>
+  </div>
+
+  {% if ownerships %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Game</th>
+            <th scope="col">Genre</th>
+            <th scope="col">Version</th>
+            <th scope="col">Access type</th>
+            <th scope="col">Acquired</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ownership in ownerships %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  {% if ownership.game.cover %}
+                    <img src="{% url 'playtrace_admin:protected_upload' kind='cover' object_id=ownership.game.pk %}"
+                         alt="" style="width:48px;height:36px;object-fit:cover;border-radius:.4rem;">
+                  {% else %}
+                    <div style="width:48px;height:36px;border-radius:.4rem;background:linear-gradient(135deg,#202d53,#523d75);display:grid;place-items:center;">
+                      <span style="font-size:.5rem;color:#bac5df;text-transform:uppercase;letter-spacing:.05em;">{{ ownership.game.get_genre_display|default:"Game" }}</span>
+                    </div>
+                  {% endif %}
+                  <strong>{{ ownership.game.title }}</strong>
+                </div>
+              </td>
+              <td>{{ ownership.game.get_genre_display|default:"—" }}</td>
+              <td>{{ ownership.game.version|default:"—" }}</td>
+              <td>
+                {% if ownership.is_demo %}
+                  <span class="badge text-bg-secondary">Demo access</span>
+                {% else %}
+                  <span class="badge text-bg-success">Full access</span>
+                {% endif %}
+              </td>
+              <td>{{ ownership.acquired_at|date:"M j, Y" }}</td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-light me-1" href="{% url 'user:game_detail' ownership.game.slug %}">Details</a>
+                <a class="btn btn-sm btn-primary" href="{% url 'user:report_bug' ownership.game.slug %}">Report bug</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2">For payment attempts and receipts, see <a href="{% url 'payments:history' %}">My Purchases</a>.</p>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="h5">No access history yet</h2>
+      <p>Games you acquire from the store will appear here with the date you added them.</p>
+      <a class="btn btn-primary" href="{% url 'user:store' %}">Browse games</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

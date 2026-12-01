@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Frostbound Tactics original cover art</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#172b58"/>
+      <stop offset=".55" stop-color="#548bab"/>
+      <stop offset="1" stop-color="#e4f2ee"/>
+    </linearGradient>
+    <linearGradient id="blade" x2="1" y2="1">
+      <stop stop-color="#f8ffff"/>
+      <stop offset="1" stop-color="#83d8ed"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#ice)"/>
+  <circle cx="895" cy="160" r="95" fill="#e1f8ff" opacity=".75"/>
+  <path d="M0 410 170 180l112 157 137-223 177 276 145-192 142 190 120-151 197 164v274H0Z" fill="#c6e7ed" opacity=".72"/>
+  <path d="M0 484 171 376l148 138 187-178 167 145 132-99 198 127 115-111 82 66v211H0Z" fill="#6ba2b6"/>
+  <path d="m0 600 205-103 145 93 135-93 178 112 159-86 143 84 127-71 108 57v82H0Z" fill="#e8f4ec"/>
+  <path d="M495 441h209v149H495Z" fill="#233758"/>
+  <path d="m509 431 90-65 91 65Z" fill="#d8eff1"/>
+  <path d="M550 466h31v55h-31Zm69 0h31v55h-31Z" fill="#8fcee2"/>
+  <path d="m790 185 14-50 13 50 51 15-51 13-13 52-14-52-51-13Z" fill="url(#blade)" opacity=".9"/>
+  <path d="m920 330 10-35 10 35 35 10-35 10-10 35-10-35-35-10Z" fill="#f5ffff" opacity=".8"/>
+  <ellipse cx="596" cy="493" rx="170" ry="37" fill="#213754" opacity=".55"/>
+  <path d="m433 463 46-105 54-49 61 19 52-55 71 43 48 147Z" fill="#243d60" stroke="#d9faff" stroke-width="7"/>
+  <path d="m479 358 54-49 61 19-30 135-76 0Z" fill="#8fc8d9"/>
+  <path d="m594 328 52-55 71 43-8 147-145 0Z" fill="#527e9f"/>
+  <path d="m717 316 48 43 48 104H708Z" fill="#b9e8ef"/>
+  <path d="m533 309 11-68 17 58Zm113-36 16-93 17 98Zm125 43 18-68 16 84Z" fill="#edffff"/>
+  <path d="m455 460 69-37 47 37 66-53 93 53Z" fill="#dffaff" opacity=".68"/>
+  <path d="M511 453h33v47h-33Zm102-37h30v44h-30Zm97 32h28v40h-28Z" fill="#d2f7ff" opacity=".8"/>
+  <path d="m439 473 308 0-45 32H472Z" fill="#b8eff7" opacity=".42"/>
+  <path d="m493 343 36-35 18 44-23 27Zm151-46 18-82 21 91Z" fill="#fff" opacity=".36"/>
+  <text x="66" y="94" fill="#e7fbff" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="10">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="586" fill="#fff" font-family="Arial, sans-serif" font-size="67" font-weight="900" letter-spacing="2">FROSTBOUND</text>
+  <text x="68" y="635" fill="#d9f6ff" font-family="Arial, sans-serif" font-size="29" font-weight="700" letter-spacing="13">TACTICS</text>
+</svg>

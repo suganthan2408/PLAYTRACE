@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="controller" x1="5" y1="10" x2="27" y2="24" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#59d9e8"/>
+      <stop offset=".55" stop-color="#7cacf9"/>
+      <stop offset="1" stop-color="#a181ff"/>
+    </linearGradient>
+    <linearGradient id="buttons" x1="20" y1="12" x2="27" y2="20" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101a31"/>
+      <stop offset="1" stop-color="#202545"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="#111a31"/>
+  <path d="M8.2 11.1c.7-1.6 2-2.4 4-2.4h7.6c2 0 3.3.8 4 2.4l3.1 8.3c.8 2.2-1.8 4-3.6 2.5L19.6 19h-7.2l-3.7 2.9c-1.8 1.5-4.4-.3-3.6-2.5z" fill="url(#controller)"/>
+  <path d="M11.5 11.8v5.6m-2.8-2.8h5.6" fill="none" stroke="#111a31" stroke-linecap="round" stroke-width="1.8"/>
+  <circle cx="21" cy="13.4" r="1.35" fill="url(#buttons)"/>
+  <circle cx="24" cy="16.2" r="1.35" fill="url(#buttons)"/>
+  <circle cx="19.9" cy="17.4" r="1.05" fill="#111a31" opacity=".8"/>
+  <path d="M16 11.2h2" stroke="#e9f4ff" stroke-linecap="round" stroke-width="1.2" opacity=".85"/>
+</svg>

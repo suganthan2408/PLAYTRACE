@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ account.username }} · PlayTrace admin{% endblock %}
+{% block content %}
+<h1 class="h2">{{ account.get_full_name|default:account.username }}</h1><div class="card"><div class="card-body"><p>Username: {{ account.username }}</p><p>Email: {{ account.email|default:"—" }}</p><p>Role: {{ account.get_role_display }}</p><p>Active: {{ account.is_active|yesno:"Yes,No" }}</p><p>Joined {{ account.date_joined|date:"M j, Y" }}</p><p>{{ reported_bug_count }} reports · {{ assigned_bug_count }} assigned issues</p><a class="btn btn-primary" href="{% url 'playtrace_admin:user_edit' account.pk %}">Edit account</a></div></div>
+{% endblock %}

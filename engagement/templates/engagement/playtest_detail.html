@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ campaign.title }} · Playtest{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center"><div class="col-xl-9">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+    <div><div class="small text-muted">{{ campaign.game.title }} · Build {{ campaign.build.version }}</div><h1 class="h2">{{ campaign.title }}</h1></div>
+    <span class="badge text-bg-secondary">{{ campaign.get_status_display }}</span>
+  </div>
+  {% if manager %}<p><a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'engagement:playtest_edit' campaign.pk %}">Edit campaign</a></p>{% endif %}
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <p>{{ campaign.description|linebreaksbr }}</p>
+    <p class="text-muted mb-0">{{ approved_count }} / {{ campaign.max_testers }} approved testers</p>
+  </div></div>
+  {% if manager %}
+    <section class="card border-0 shadow-sm mb-4"><div class="card-header"><h2 class="h5 mb-0">Access requests</h2></div>
+      <div class="list-group list-group-flush">
+        {% for application in applications %}
+          <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <span>{{ application.user.username }} · {{ application.get_status_display }}</span>
+              {% if application.feedback %}<p class="small text-muted mb-0">{{ application.feedback }}</p>{% endif %}
+            </div>
+            {% if application.status == "REQUESTED" %}
+              <form method="post" action="{% url 'engagement:playtest_review' campaign.pk application.pk %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <input name="feedback" maxlength="2000" placeholder="Optional feedback" class="form-control form-control-sm">
+                <button name="decision" value="APPROVED" class="btn btn-sm btn-success">Approve</button>
+                <button name="decision" value="REJECTED" class="btn btn-sm btn-outline-danger">Reject</button>
+              </form>
+            {% elif application.status == "APPROVED" %}
+              <form method="post" action="{% url 'engagement:playtest_review' campaign.pk application.pk %}" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <input name="feedback" maxlength="2000" placeholder="Reason for revoking access" class="form-control form-control-sm">
+                <button name="decision" value="REVOKED" class="btn btn-sm btn-outline-danger">Revoke access</button>
+              </form>
+            {% endif %}
+          </div>
+        {% empty %}<p class="list-group-item text-muted mb-0">No access requests yet.</p>{% endfor %}
+      </div>
+    </section>
+  {% elif application and application.status == "APPROVED" %}
+    <a class="btn btn-success mb-4" href="{% url 'engagement:playtest_build_download' campaign.pk %}">Download private build</a>
+    {% if application.feedback %}<div class="alert alert-info">Reviewer feedback: {{ application.feedback }}</div>{% endif %}
+  {% elif application %}
+    <div class="alert {% if application.status == 'REVOKED' %}alert-warning{% else %}alert-info{% endif %}">
+      {% if application.status == "REVOKED" %}Access revoked.{% else %}Access request status: {{ application.get_status_display }}{% endif %}
+      {% if application.feedback %}<p class="mb-0 mt-2">Reviewer feedback: {{ application.feedback }}</p>{% endif %}
+    </div>
+  {% elif is_open %}
+    <form method="post" action="{% url 'engagement:playtest_apply' campaign.pk %}">{% csrf_token %}<button class="btn btn-primary">Request playtest access</button></form>
+  {% else %}
+    <div class="alert alert-secondary">This campaign is not currently accepting requests.</div>
+  {% endif %}
+</div></div>
+{% endblock %}

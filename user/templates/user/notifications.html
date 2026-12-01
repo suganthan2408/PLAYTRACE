@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Notifications · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container"><div class="store-section-heading mt-0"><div><div class="eyebrow">PLAYTRACE INBOX</div><h1 class="h2 mt-2">Notifications</h1><p>Bug progress and published game releases.</p></div>{% if notifications %}<form method="post" action="{% url 'user:mark_all_notifications_read' %}">{% csrf_token %}<button class="btn btn-outline-light">Mark all as read</button></form>{% endif %}</div><div class="list-group">
+{% for item in notifications %}<article class="list-group-item d-flex justify-content-between align-items-start gap-3 {% if not item.is_read %}list-group-item-info{% endif %}"><div class="flex-grow-1"><div class="d-flex gap-2 align-items-center"><span class="badge text-bg-secondary">{% if item.release %}Release{% elif item.bug %}Bug update{% else %}Notification{% endif %}</span>{% if not item.is_read %}<span class="badge text-bg-primary">Unread</span>{% endif %}</div><h2 class="h6 mt-2 mb-1">{{ item.title }}</h2><p class="mb-1">{{ item.message }}</p>{% if item.bug %}<a href="{% url 'user:bug_detail' item.bug.pk %}">View report</a>{% elif item.release %}<a href="{% url 'user:patch_notes' %}">View patch notes · {{ item.release.game.title }} v{{ item.release.version }}</a>{% endif %}<div><small class="text-muted">{{ item.created_at|date:"M j, Y H:i" }}</small></div></div>{% if not item.is_read %}<form method="post" action="{% url 'user:mark_notification_read' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Mark read</button></form>{% endif %}</article>
+{% empty %}<div class="empty-state"><h2 class="h5">You're all caught up</h2><p class="mb-0">Status updates and release announcements for your games will show here.</p></div>{% endfor %}
+</div></div>
+{% endblock %}

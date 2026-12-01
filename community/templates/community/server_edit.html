@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Server settings · {{ server.name }}{% endblock %}
+{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card border-0 shadow-sm"><div class="card-body p-4 p-lg-5">
+  <div class="eyebrow">SERVER OWNER</div><h1 class="h3 mb-1">Server settings</h1><p class="text-muted mb-4">Update {{ server.name }} and its discovery settings.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|join:"; " }}</div>{% endif %}</div>{% endfor %}<button class="btn btn-primary" type="submit">Save settings</button><a class="btn btn-outline-light ms-2" href="{% url 'community:server' server.slug %}">Cancel</a></form>
+</div></div></div></div>{% endblock %}

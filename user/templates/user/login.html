@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block extra_css %}<link href="{% static 'user/css/register.css' %}?v=register-20261108-v1" rel="stylesheet"><link href="{% static 'user/css/login.css' %}?v=login-20261108-v1" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="store-container register-page login-page">
+  <div class="register-layout login-layout">
+    <aside class="register-intro login-intro" aria-label="About PlayTrace">
+      <div class="register-brand-mark" aria-hidden="true">PT</div>
+      <div class="register-kicker">WELCOME BACK TO PLAYTRACE</div>
+      <h2>Your next great play starts here.</h2>
+      <p class="register-intro-copy">Pick up where you left off and stay connected to the games and people you love.</p>
+      <ul class="register-benefits">
+        <li><span aria-hidden="true">01</span><span><strong>Your games, all together</strong><small>Find your library and discover new releases.</small></span></li>
+        <li><span aria-hidden="true">02</span><span><strong>Every update in one place</strong><small>Follow patches and creator announcements.</small></span></li>
+        <li><span aria-hidden="true">03</span><span><strong>Your feedback matters</strong><small>Help developers make better games.</small></span></li>
+      </ul>
+      <div class="register-note"><span aria-hidden="true">✓</span> Good to have you back.</div>
+    </aside>
+    <section class="register-card login-card" aria-labelledby="login-title">
+      <div class="register-card-heading">
+        <span class="register-step">PLAYER ACCESS</span>
+        <h1 id="login-title">Sign in</h1>
+        <p>Welcome back. Enter your details to continue.</p>
+      </div>
+      <form class="login-form" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger login-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="login-field">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="login-field-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="login-links">
+        <a href="{% url 'user:password_reset' %}">Forgot password?</a>
+        <a href="{% url 'user:register' %}">Create account <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

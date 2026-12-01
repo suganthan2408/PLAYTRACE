@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }} · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+  <div>
+    <a href="{% url 'playtrace_admin:game_list' %}" class="btn btn-sm btn-outline-secondary mb-2">← Games</a>
+    <h1 class="h2 mb-0">{{ game.title }}</h1>
+    <p class="text-muted">{{ game.get_genre_display|default:"Genre not set" }} · Version {{ game.version|default:"not set" }}
+      {% if game.is_published %}<span class="badge text-bg-success ms-2">Published</span>{% else %}<span class="badge text-bg-secondary ms-2">Unpublished</span>{% endif %}
+      {% if game.is_archived %}<span class="badge text-bg-warning ms-1">Archived</span>{% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2 align-items-start flex-wrap">
+    <a class="btn btn-primary" href="{% url 'playtrace_admin:game_edit' game.pk %}">Edit game</a>
+    <a class="btn btn-outline-secondary" href="{% url 'playtrace_admin:screenshot_upload' game.pk %}">Add screenshot</a>
+    <form method="post" action="{% url 'playtrace_admin:game_delete' game.pk %}" onsubmit="return confirm('Delete {{ game.title }}? This cannot be undone.')">
+      {% csrf_token %}
+      <button class="btn btn-outline-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    {% if game.cover %}
+      <img class="img-fluid rounded border w-100" style="max-height:300px;object-fit:cover;"
+           src="{% url 'playtrace_admin:protected_upload' kind='cover' object_id=game.pk %}"
+           alt="Cover for {{ game.title }}">
+    {% else %}
+      <div class="empty-state border rounded">No cover art uploaded.</div>
+    {% endif %}
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-body">
+        <p>{{ game.description|linebreaksbr }}</p>
+        {% if game.system_requirements %}
+          <p><strong>System requirements:</strong><br><small>{{ game.system_requirements|linebreaksbr }}</small></p>
+        {% endif %}
+        {% if game.play_url %}
+          <p><strong>Play URL:</strong> <a href="{{ game.play_url }}" target="_blank" rel="noopener noreferrer">{{ game.play_url }}</a>
+          ({{ game.get_access_type_display }})</p>
+        {% endif %}
+        <p>
+          <span class="badge text-bg-info">{{ game.bugs.count }} reports</span>
+          <span class="badge text-bg-secondary ms-1">{{ game.owners.count }} owners</span>
+          <span class="badge text-bg-secondary ms-1">{{ game.releases.count }} releases</span>
+          <span class="badge text-bg-secondary ms-1">{{ game.screenshots.count }} screenshots</span>
+        </p>
+        <p class="text-muted small">Created {{ game.created_at|date:"M j, Y" }} by {{ game.created_by|default:"unknown" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if game.screenshots.exists %}
+  <section class="mt-4">
+    <h2 class="h5 mb-3">Screenshots</h2>
+    <div class="row g-2">
+      {% for shot in game.screenshots.all %}
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <div class="card">
+            <img src="{{ shot.image.url }}" class="card-img-top" alt="{{ shot.caption|default:'Screenshot' }}"
+                 style="height:160px;object-fit:cover;">
+            <div class="card-body p-2 d-flex justify-content-between align-items-center">
+              <small class="text-muted">{{ shot.caption|default:"No caption" }}</small>
+              <form method="post" action="{% url 'playtrace_admin:screenshot_delete' shot.pk %}"
+                    onsubmit="return confirm('Delete this screenshot?')">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Recent reports</h2>
+        {% for bug in game.bugs.all|slice:":8" %}
+          <div class="d-flex justify-content-between border-bottom pb-1 mb-1">
+            <a href="{% url 'playtrace_admin:bug_detail' bug.pk %}">{{ bug.title }}</a>
+            <span class="badge
+              {% if bug.status == 'VERIFIED' %}text-bg-success
+              {% elif bug.status == 'IN_PROGRESS' or bug.status == 'FIX_SUBMITTED' %}text-bg-primary
+              {% elif bug.status == 'CLOSED' %}text-bg-secondary
+              {% else %}text-bg-warning{% endif %}">{{ bug.get_status_display }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No reports yet.</p>
+        {% endfor %}
+        {% if game.bugs.count > 8 %}
+          <a href="{% url 'playtrace_admin:bug_list' %}?game_id={{ game.pk }}" class="btn btn-sm btn-outline-secondary mt-2">View all {{ game.bugs.count }} reports</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Releases</h2>
+        {% for release in game.releases.all|slice:":8" %}
+          <div class="d-flex justify-content-between border-bottom pb-1 mb-1">
+            <span>v{{ release.version }}</span>
+            <div>
+              <span class="badge {% if release.status == 'PUBLISHED' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ release.get_status_display }}</span>
+              {% if release.status == "DRAFT" %}
+                <a href="{% url 'playtrace_admin:release_edit' release.pk %}" class="btn btn-sm btn-outline-secondary ms-1">Manage</a>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No releases yet.</p>
+        {% endfor %}
+        <div class="mt-2">
+          <a href="{% url 'playtrace_admin:release_create' %}" class="btn btn-sm btn-outline-primary">+ New release</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

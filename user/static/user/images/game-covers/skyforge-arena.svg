@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Skyforge Arena original cover art</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#141b4a"/>
+      <stop offset=".56" stop-color="#3472a5"/>
+      <stop offset="1" stop-color="#f2a45f"/>
+    </linearGradient>
+    <linearGradient id="arena" x2="0" y2="1">
+      <stop stop-color="#9df4ff"/>
+      <stop offset="1" stop-color="#5168b8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="923" cy="162" r="88" fill="#ffd89a" opacity=".9"/>
+  <path d="M0 350 144 261l128 77 161-113 153 126 152-99 148 89 143-132 171 104v125H0Z" fill="#283865"/>
+  <g fill="#d2eaf2" opacity=".8">
+    <path d="m130 380 64-91 70 91Zm-27 0h194v18H103Z"/>
+    <path d="m878 332 69-100 71 100Zm-26 0h192v20H852Z"/>
+  </g>
+  <ellipse cx="607" cy="445" rx="283" ry="76" fill="#263269" stroke="url(#arena)" stroke-width="18"/>
+  <ellipse cx="607" cy="429" rx="240" ry="48" fill="#f1ad6b" opacity=".8"/>
+  <path d="m430 468 81-90 53 24 61-57 71 53 84-12 75 78-31 45H444Z" fill="#4361a2"/>
+  <path d="m524 341 26-75 19 75 74 22-74 20-19 74-26-74-74-20Z" fill="#a8f4ff"/>
+  <path d="m691 396 18-51 17 51 50 17-50 17-17 52-18-52-50-17Z" fill="#ffe2a1"/>
+  <path d="m332 463 106-59 130 27 71-38 151 36 87-43 110 61-61 83-126 22-98 45-163-33-108 18Z" fill="#26365f"/>
+  <path d="m332 463 106-59 130 27 71-38v118l-140 54-99-9Z" fill="#5269a1"/>
+  <path d="m639 393 151 36 87-43 110 61-61 83-126 22-161-41Z" fill="#344b83"/>
+  <path d="m438 404 130 27 71-38v45l-72 47-129-25Z" fill="#a5eaf2"/>
+  <path d="m639 393 151 36 87-43v54l-87 44-151-46Z" fill="#739bd0"/>
+  <path d="m502 413 25-66 27 66Zm171-13 29-78 27 86Zm156 29 24-60 26 70Z" fill="#d6f8ff"/>
+  <path d="m492 480 306 0-123 96-181-33Z" fill="#1d2852"/>
+  <path d="m649 481 149-1-123 96-97-23Z" fill="#151d44"/>
+  <path d="m406 466 74 19-35 20-73-20Zm420-20 81-24 37 21-80 30Z" fill="#f5bb78"/>
+  <path d="m528 438 40 0v34h-40Zm167 10h38v35h-38Z" fill="#25325b"/>
+  <path d="M0 0h1200v14H0Z" fill="#a8f4ff" opacity=".7"/>
+  <text x="66" y="95" fill="#b8f5ff" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="10">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="590" fill="#fff" font-family="Arial, sans-serif" font-size="75" font-weight="900" letter-spacing="4">SKYFORGE</text>
+  <text x="68" y="636" fill="#ffe5bf" font-family="Arial, sans-serif" font-size="23" letter-spacing="12">ARENA</text>
+</svg>

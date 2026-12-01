@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ game.title }} roadmap · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="mb-3"><h1 class="h2">{{ game.title }} roadmap</h1><p class="text-muted">Vote for suggestions and follow their delivery status.</p></div>
+    {% for item in items %}
+      <article class="card border-0 shadow-sm mb-3"><div class="card-body">
+        <div class="d-flex justify-content-between gap-3"><h2 class="h5">{{ item.title }}</h2><span class="badge text-bg-secondary">{{ item.get_status_display }}</span></div>
+        <p>{{ item.description|linebreaksbr }}</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if user.is_authenticated and item.status != "DECLINED" %}<form method="post" action="{% url 'engagement:roadmap_vote' item.pk %}">{% csrf_token %}<button class="btn btn-sm {% if item.pk in voted_ids %}btn-primary{% else %}btn-outline-primary{% endif %}">{% if item.pk in voted_ids %}Remove vote{% else %}Vote{% endif %} ({{ item.vote_count }})</button></form>{% else %}<span class="small text-muted">{{ item.vote_count }} votes</span>{% endif %}
+          <small class="text-muted">Suggested by {{ item.author.username }}</small>
+        </div>
+        {% if manager %}<form method="post" action="{% url 'engagement:roadmap_update_status' item.pk %}" class="mt-3 d-flex gap-2">{% csrf_token %}<select name="status" class="form-select form-select-sm">{% for value,label in statuses %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-secondary">Update status</button></form>{% endif %}
+      </div></article>
+    {% empty %}<div class="empty-state"><div class="eyebrow">PLAYER ROADMAP</div><h2 class="h5 mt-2">No suggestions have been posted yet</h2><p>Share an idea using the form and help shape what comes next for {{ game.title }}.</p></div>{% endfor %}
+  </div>
+  <aside class="col-lg-4">
+    <div class="card border-0 shadow-sm"><div class="card-header"><h2 class="h5 mb-0">Suggest a feature</h2></div><div class="card-body">
+      {% if user.is_authenticated %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Submit suggestion</button></form>
+      {% else %}<p>Sign in to suggest or vote for roadmap ideas.</p><a class="btn btn-primary" href="{% url 'user:login' %}?next={{ request.path|urlencode }}">Sign in</a>{% endif %}
+    </div></div>
+  </aside>
+</div>
+{% endblock %}

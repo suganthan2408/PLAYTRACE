@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}PlayTrace — Discover games{% endblock %}
+{% block main_class %}pt-home-main{% endblock %}
+{% block extra_css %}<link href="{% static 'user/css/home.css' %}?v=premium-home-20261108-v1" rel="stylesheet">{% endblock %}
+{% block extra_js %}<script src="{% static 'user/js/home.js' %}?v=premium-home-20261108-v1" defer></script>{% endblock %}
+{% block content %}
+<div class="pt-home-page">
+  {% if featured_games %}
+    <section class="pt-home-hero" data-pt-home-carousel aria-label="Featured games">
+      <div class="pt-home-slides" aria-live="polite">
+        {% for game in slideshow_games %}
+          <article class="pt-home-slide{% if forloop.first %} is-active{% endif %}" data-pt-home-slide aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            <div class="pt-home-artwork" aria-hidden="true">
+              <span class="pt-home-landscape"></span>
+              {% include "user/game_cover.html" with game=game cover_class="pt-home-artwork-image" image_loading=forloop.first|yesno:"eager,lazy" show_placeholder=False %}
+            </div>
+            <div class="pt-home-shade"></div>
+            <div class="pt-home-slide-content">
+              <span class="pt-home-eyebrow"><span class="pt-home-live-dot"></span> PLAYTRACE / FEATURED {{ forloop.counter|stringformat:"02d" }}</span>
+              {% if forloop.counter == 1 %}
+                <h1>Discover your next <span>adventure.</span></h1>
+                <p>Explore incredible games and discover worlds waiting to be played. Start with {{ game.title }}.</p>
+              {% elif forloop.counter == 2 %}
+                <h2>Every game has <span>a story.</span></h2>
+                <p>Find new experiences, explore different genres and connect with gaming. {{ game.description|truncatewords:16 }}</p>
+              {% elif forloop.counter == 3 %}
+                <h2>Play. Report. <span>Improve.</span></h2>
+                <p>Help developers build better games through real feedback. Discover {{ game.title }} and help shape what comes next.</p>
+              {% else %}
+                <h2>Be part of <span>the community.</span></h2>
+                <p>Connect with players, creators and developers. There is always a new world and a new crew to find.</p>
+              {% endif %}
+              <div class="pt-home-slide-meta">
+                {% if game.genre %}<span>{{ game.get_genre_display }}</span>{% endif %}
+                {% if game.version %}<span>VERSION {{ game.version }}</span>{% endif %}
+                {% if game.sales_enabled %}<span>₹{{ game.price|floatformat:2 }}</span>{% else %}<span>FREE TO EXPLORE</span>{% endif %}
+              </div>
+              <div class="pt-home-actions">
+                {% if forloop.counter == 3 %}
+                  <a class="pt-home-button pt-home-button-primary" href="{% url 'user:report_bug' game.slug %}">Report a bug <span aria-hidden="true">↗</span></a>
+                  <a class="pt-home-button pt-home-button-secondary" href="{% url 'user:patch_notes' %}">Learn more</a>
+                {% elif forloop.counter == 4 %}
+                  <a class="pt-home-button pt-home-button-primary" href="{% url 'community:discover' %}">Join community <span aria-hidden="true">↗</span></a>
+                  <a class="pt-home-button pt-home-button-secondary" href="{% url 'streams:create_channel' %}">Become a creator</a>
+                {% else %}
+                  <a class="pt-home-button pt-home-button-primary" href="{% url 'user:store' %}">{% if forloop.counter == 1 %}Explore games{% else %}Browse games{% endif %} <span aria-hidden="true">↗</span></a>
+                  <a class="pt-home-button pt-home-button-secondary" href="{% url 'user:game_detail' game.slug %}">Discover {{ game.title }}</a>
+                {% endif %}
+              </div>
+            </div>
+            <span class="pt-home-slide-count" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }} <span>/ {{ slideshow_games|length|stringformat:"02d" }}</span></span>
+          </article>
+        {% endfor %}
+      </div>
+      {% if slideshow_games|length > 1 %}
+        <div class="pt-home-carousel-controls" aria-label="Featured game controls">
+          <button type="button" class="pt-home-arrow" data-pt-home-previous aria-label="Previous featured slide">←</button>
+          <div class="pt-home-dots" aria-label="Choose a featured slide">
+            {% for game in slideshow_games %}
+              <button type="button" class="pt-home-dot{% if forloop.first %} is-active{% endif %}" data-pt-home-to="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}: {{ game.title }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+            {% endfor %}
+          </div>
+          <button type="button" class="pt-home-arrow" data-pt-home-next aria-label="Next featured slide">→</button>
+          <button type="button" class="pt-home-arrow pt-home-pause" data-pt-home-pause aria-label="Pause slideshow">Ⅱ</button>
+        </div>
+      {% endif %}
+      <div class="pt-home-progress" aria-hidden="true"><span data-pt-home-progress></span></div>
+    </section>
+  {% else %}
+    <section class="pt-home-hero pt-home-hero-empty">
+      <span class="pt-home-eyebrow">PLAYTRACE / YOUR NEXT ADVENTURE</span>
+      <h1>A new world is <span>waiting.</span></h1>
+      <p>Published games from independent creators will appear here. Check back soon or explore the community.</p>
+      <a class="pt-home-button pt-home-button-primary" href="{% url 'community:discover' %}">Explore the community <span aria-hidden="true">↗</span></a>
+    </section>
+  {% endif %}
+
+  <div class="pt-home-content">
+    <section class="pt-home-featured" aria-labelledby="pt-home-featured-title">
+      <header class="pt-home-section-heading">
+        <div>
+          <span class="pt-home-eyebrow">HANDPICKED WORLDS</span>
+          <h2 id="pt-home-featured-title">Featured <span>games</span></h2>
+          <p>Real releases from the PlayTrace catalog. Find a world worth your time.</p>
+        </div>
+        <a class="pt-home-text-link" href="{% url 'user:store' %}">Explore the store <span aria-hidden="true">↗</span></a>
+      </header>
+      {% if featured_games %}
+        <div class="pt-home-featured-grid">
+          {% for game in featured_games %}
+            <article class="pt-home-game-card">
+              <a class="pt-home-game-art-link" href="{% url 'user:game_detail' game.slug %}" aria-label="Discover {{ game.title }}">
+                {% include "user/game_cover.html" with game=game cover_class="pt-home-game-art" %}
+                <span class="pt-home-art-arrow" aria-hidden="true">↗</span>
+              </a>
+              <div class="pt-home-game-copy">
+                <div class="pt-home-game-meta">
+                  <span>{{ game.get_genre_display|default:"PLAYTRACE GAME" }}</span>
+                  {% if game.version %}<span>V{{ game.version }}</span>{% endif %}
+                </div>
+                <h3><a href="{% url 'user:game_detail' game.slug %}">{{ game.title }}</a></h3>
+                <p>{{ game.description|truncatewords:18 }}</p>
+                <div class="pt-home-game-actions">
+                  <a class="pt-home-card-link" href="{% url 'user:game_detail' game.slug %}">Game details <span aria-hidden="true">→</span></a>
+                  {% if user.is_authenticated and user.role == "USER" %}
+                    {% if game.sales_enabled and game.pk not in featured_full_owned_ids %}
+                      <form method="post" action="{% url 'payments:create_order' game.slug %}">{% csrf_token %}<button type="submit">{% if game.pk in featured_owned_ids %}Upgrade · ₹{{ game.price|floatformat:2 }}{% else %}Buy · ₹{{ game.price|floatformat:2 }}{% endif %}</button></form>
+                    {% elif game.pk in featured_owned_ids %}
+                      <a class="pt-home-card-buy" href="{% url 'user:report_bug' game.slug %}">Report issue</a>
+                    {% else %}
+                      <form method="post" action="{% url 'user:acquire_game' game.slug %}">{% csrf_token %}<button type="submit">Get free demo</button></form>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="pt-home-empty"><h3>New worlds are on the way.</h3><p>New games will appear here as soon as creators publish them.</p><a class="pt-home-text-link" href="{% url 'user:store' %}">Visit the store <span aria-hidden="true">↗</span></a></div>
+      {% endif %}
+    </section>
+
+    {% if recent_games %}
+      <section class="pt-home-discover" aria-labelledby="pt-home-discover-title">
+        <header class="pt-home-section-heading">
+          <div>
+            <span class="pt-home-eyebrow">FRESH FROM THE CATALOG</span>
+            <h2 id="pt-home-discover-title">More worlds to <span>explore.</span></h2>
+            <p>Recently published games, ready for your next play session.</p>
+          </div>
+          <a class="pt-home-text-link" href="{% url 'user:store' %}">Browse all {{ published_game_count }} games <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="pt-home-discover-grid">
+          {% for game in recent_games %}
+            <a class="pt-home-discover-card" href="{% url 'user:game_detail' game.slug %}">
+              {% include "user/game_cover.html" with game=game cover_class="pt-home-discover-art" %}
+              <span class="pt-home-discover-copy"><span>{{ game.get_genre_display|default:"NEW GAME" }}{% if game.version %} · V{{ game.version }}{% endif %}</span><strong>{{ game.title }}</strong><span>Discover game <b aria-hidden="true">↗</b></span></span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="pt-home-updates" aria-labelledby="pt-home-updates-title">
+      <header class="pt-home-section-heading">
+        <div>
+          <span class="pt-home-eyebrow">BUILT, PATCHED, PLAYED</span>
+          <h2 id="pt-home-updates-title">The latest <span>updates.</span></h2>
+          <p>Official patch notes from published game releases.</p>
+        </div>
+        <a class="pt-home-text-link" href="{% url 'user:patch_notes' %}">All updates <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="pt-home-update-list">
+        {% for note in latest_updates %}
+          <article class="pt-home-update">
+            <span class="pt-home-update-mark" aria-hidden="true">↗</span>
+            <div><span class="pt-home-update-game">{{ note.release.game.title }} · {{ note.published_at|date:"M j, Y" }}</span><h3>{{ note.title }}</h3><p>{{ note.content|truncatewords:24 }}</p></div>
+            <span class="pt-home-update-version">v{{ note.release.version }}</span>
+          </article>
+        {% empty %}
+          <div class="pt-home-empty"><h3>Every great game keeps growing.</h3><p>Published game updates will show here when they are available.</p></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="pt-home-community" aria-labelledby="pt-home-community-title">
+      <div class="pt-home-community-copy">
+        <span class="pt-home-eyebrow">MORE THAN A GAME</span>
+        <h2 id="pt-home-community-title">There’s more to play together.</h2>
+        <p>Find it. Play it. Make it better. Come for the games. Stay for the people. Meet players, find your next team, catch a live session, or share a moment from the game.</p>
+        <a class="pt-home-button pt-home-button-primary" href="{% url 'community:discover' %}">Find your community <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="pt-home-community-links">
+        <a href="{% url 'community:discover' %}"><span class="pt-home-community-icon" aria-hidden="true">◎</span><span><strong>Communities</strong><small>Find your people and play together.</small></span><b aria-hidden="true">↗</b></a>
+        <a href="{% url 'events:discover' %}"><span class="pt-home-community-icon" aria-hidden="true">◷</span><span>                <strong>EVENTS & TOURNAMENTS</strong><small>Join the next match or community event.</small></span><b aria-hidden="true">↗</b></a>
+        <a href="{% url 'streams:discover' %}"><span class="pt-home-community-icon" aria-hidden="true">◉</span><span><strong>Live streams</strong><small>Watch creators play in real time.</small></span><b aria-hidden="true">↗</b></a>
+        <a href="{% url 'shorts:feed' %}"><span class="pt-home-community-icon" aria-hidden="true">▸</span><span>        <strong>CREATOR CLIPS</strong><small>Catch the moments worth sharing.</small></span><b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
+
+    <section class="pt-home-activity" aria-label="Live community activity">
+      <div class="pt-home-activity-panel">
+        <header class="pt-home-activity-heading"><span class="pt-home-eyebrow">ON AIR</span><a href="{% url 'streams:discover' %}">All streams ↗</a></header>
+        {% for session in live_sessions %}
+          <a class="pt-home-activity-link" href="{% url 'streams:stream_detail' session.pk %}">
+            <span class="pt-home-activity-live" aria-label="Live now"></span>
+            <span><strong>{{ session.title }}</strong><small>{% if session.channel %}{{ session.channel.name }}{% else %}{{ session.creator.username }}{% endif %}{% if session.game %} · {{ session.game.title }}{% endif %}</small></span>
+          </a>
+        {% empty %}
+          <p class="pt-home-activity-empty">No one is live right now. Find a stream to watch.</p>
+        {% endfor %}
+      </div>
+      <div class="pt-home-activity-panel">
+        <header class="pt-home-activity-heading"><span class="pt-home-eyebrow">UP NEXT</span><a href="{% url 'events:discover' %}">All events ↗</a></header>
+        {% for event in upcoming_events %}
+          <a class="pt-home-activity-link" href="{% url 'events:detail' event.slug %}">
+            <span class="pt-home-activity-date">{{ event.starts_at|date:"d" }}<small>{{ event.starts_at|date:"M" }}</small></span>
+            <span><strong>{{ event.title }}</strong><small>{{ event.get_kind_display }}{% if event.game %} · {{ event.game.title }}{% endif %}</small></span>
+          </a>
+        {% empty %}
+          <p class="pt-home-activity-empty">New community events will appear here.</p>
+        {% endfor %}
+      </div>
+      <div class="pt-home-activity-panel pt-home-activity-shorts">
+        <header class="pt-home-activity-heading"><span class="pt-home-eyebrow">CREATOR CLIPS</span><a href="{% url 'shorts:feed' %}">Watch clips ↗</a></header>
+        <div class="pt-home-clip-list">
+          {% for short in published_shorts %}
+            <a href="{% url 'shorts:detail' short.pk %}"><span class="pt-home-clip-play" aria-hidden="true">▶</span><span><strong>{{ short.title }}</strong><small>{{ short.creator.username }}{% if short.game %} · {{ short.game.title }}{% endif %}</small></span></a>
+          {% empty %}
+            <p class="pt-home-activity-empty">The community’s latest clips will appear here.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-home-creator" aria-labelledby="pt-home-creator-title">
+      <div>
+        <span class="pt-home-eyebrow">MAKE YOUR MARK</span>
+        <h2 id="pt-home-creator-title">Your next great game starts <span>with you.</span></h2>
+        <p>Bring your game to PlayTrace. Share builds, gather player feedback, and make every release better.</p>
+      </div>
+      <a class="pt-home-button pt-home-button-primary" href="{% url 'streams:create_channel' %}">Become a creator <span aria-hidden="true">↗</span></a>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

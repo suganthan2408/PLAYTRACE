@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Creator Studio · PlayTrace{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div><div class="eyebrow">CREATOR STUDIO</div><h1 class="h3 mb-0">Creator dashboard</h1></div>
+  {% if channel %}
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-light" href="{% url 'streams:creator_channel' channel.slug %}">View public channel</a>
+      {% if is_channel_owner %}
+        <a class="btn btn-outline-light" href="{% url 'streams:edit_channel' channel.pk %}">Edit channel</a>
+        <a class="btn btn-outline-light" href="{% url 'streams:manage_collaborators' channel.pk %}">Collaborators</a>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'streams:schedule_stream' %}?channel={{ channel.pk }}">Schedule stream</a>
+    </div>
+  {% endif %}
+</div>
+{% if channel %}
+  {% if creator_channels|length > 1 %}
+    <form method="get" class="mb-3">
+      <label for="channel-select" class="form-label">Manage channel</label>
+      <div class="d-flex gap-2">
+        <select class="form-select" id="channel-select" name="channel">
+          {% for creator_option in creator_channels %}<option value="{{ creator_option.pk }}" {% if creator_option.pk == channel.pk %}selected{% endif %}>{{ creator_option.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline-light" type="submit">Open</button>
+      </div>
+    </form>
+  {% endif %}
+  <section class="row g-3 mb-4" aria-label="Creator performance overview">
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Followers</div><strong>{{ channel.follower_count }}</strong></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Live</div><strong>{{ dashboard.live_stream_count }}</strong></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Scheduled</div><strong>{{ dashboard.scheduled_stream_count }}</strong></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Ended streams</div><strong>{{ dashboard.ended_stream_count }}</strong></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Short drafts</div><strong>{{ dashboard.draft_short_count }}</strong></div></div></div>
+    <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="small text-muted">Short views</div><strong>{{ dashboard.short_view_count }}</strong></div></div></div>
+  </section>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div><h2 class="h4">{{ channel.name }}</h2><p class="text-muted mb-2">{{ channel.bio|default:"Add a bio to introduce your channel." }}</p>{% if channel.tags %}<div class="small text-muted">{{ channel.tags }}</div>{% endif %}</div>
+        <div class="text-md-end"><div class="small text-muted">Published shorts</div><strong>{{ dashboard.published_short_count }}</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h4 mb-0">Your streams</h2><a href="{% url 'streams:schedule_stream' %}?channel={{ channel.pk }}" class="btn btn-sm btn-outline-light">Schedule another</a></div>
+  <div class="list-group">
+    {% for session in channel.sessions.all %}
+      <div class="list-group-item bg-transparent text-reset border-secondary d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div><a class="fw-semibold text-reset text-decoration-none" href="{% url 'streams:stream_detail' session.pk %}">{{ session.title }}</a><div class="small text-muted">{{ session.get_status_display }}{% if session.scheduled_at %} · {{ session.scheduled_at|date:"M d, Y H:i" }}{% endif %}</div></div>
+        <div class="d-flex gap-2 flex-wrap">
+          {% if session.status == "SCHEDULED" %}
+            <a class="btn btn-sm btn-outline-light" href="{% url 'streams:edit_scheduled_stream' session.pk %}">Edit</a>
+            <form method="post" action="{% url 'streams:cancel_scheduled_stream' session.pk %}" onsubmit="return confirm('Cancel this scheduled stream?');">{% csrf_token %}<button class="btn btn-sm btn-outline-warning" type="submit">Cancel</button></form>
+            <form method="post" action="{% url 'streams:go_live' session.pk %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Go live</button></form>
+          {% elif session.status == "LIVE" %}
+            <form method="post" action="{% url 'streams:end_stream' session.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light" type="submit">End stream</button></form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}<div class="empty-state empty-state--compact"><h3 class="h6">Your schedule is clear</h3><p>You have not scheduled any streams yet. Pick a time to let your followers know when you’ll be live.</p><a class="btn btn-primary btn-sm" href="{% url 'streams:schedule_stream' %}?channel={{ channel.pk }}">Schedule a stream</a></div>{% endfor %}
+  </div>
+{% elif channel_unavailable %}
+  <div class="alert alert-warning">This creator channel is currently unavailable. Creator actions are disabled.</div>
+{% else %}
+  <div class="card border-0 shadow-sm"><div class="card-body p-5 text-center"><h2 class="h4">Start creating</h2><p class="text-muted">Create a channel before scheduling your first stream.</p><a class="btn btn-primary" href="{% url 'streams:create_channel' %}">Create creator channel</a></div></div>
+{% endif %}
+{% endblock %}

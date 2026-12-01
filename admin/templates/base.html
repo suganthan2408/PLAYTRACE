@@ -1,0 +1,267 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PlayTrace{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'playtrace/favicon.svg' %}?v=brand-20261105">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'playtrace/site.css' %}?v=brand-20261108-theme-switch-compact" rel="stylesheet">
+  {% if request.resolver_match.namespace == "playtrace_admin" or user.is_authenticated and user.role == "ADMIN" %}
+    <link href="{% static 'admin/css/control-panel.css' %}?v=admin-console-empty-states-v6" rel="stylesheet">
+  {% elif request.resolver_match.namespace == "developer" %}
+    <link href="{% static 'developer/css/developer-desk.css' %}?v=developer-shell-20261029" rel="stylesheet">
+  {% else %}
+    <link href="{% static 'user/css/user.css' %}?v=store-game-covers-20261120" rel="stylesheet">
+  {% endif %}
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if request.resolver_match.namespace == 'playtrace_admin' or user.is_authenticated and user.role == 'ADMIN' %}admin-shell{% elif request.resolver_match.namespace == 'developer' %}developer-shell{% else %}site-shell{% endif %}">
+
+{% if request.resolver_match.namespace == "playtrace_admin" or user.is_authenticated and user.role == "ADMIN" %}
+<header class="admin-topbar">
+  <a class="admin-brand" href="{% url 'playtrace_admin:dashboard' %}">
+    <img src="{% static 'playtrace/favicon.svg' %}?v=brand-20261105" width="36" height="36" alt="">
+    <span class="brand-lockup"><span class="brand-wordmark"><span>PLAY</span><span>TRACE</span></span><small>ADMIN CONSOLE</small></span>
+  </a>
+  <div class="admin-topbar-account">
+    <span class="admin-identity">{{ user.username }}</span>
+    <form method="post" action="{% url 'user:logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-sm admin-signout">Sign out</button>
+    </form>
+  </div>
+</header>
+{% elif request.resolver_match.namespace == "developer" %}
+<header class="developer-topbar">
+  <a class="developer-brand" href="{% url 'developer:dashboard' %}">
+    <img src="{% static 'playtrace/favicon.svg' %}?v=brand-20261105" width="36" height="36" alt="">
+    <span class="brand-lockup"><span class="brand-wordmark"><span>PLAY</span><span>TRACE</span></span><small>DEVELOPER WORKSPACE</small></span>
+  </a>
+  <div class="developer-topbar-account">
+    <a class="developer-public-link" href="{% url 'user:discover' %}">View public site</a>
+    <span class="developer-identity">{{ user.username }}</span>
+    <form method="post" action="{% url 'user:logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-sm developer-signout">Sign out</button>
+    </form>
+  </div>
+</header>
+{% else %}
+<nav class="navbar navbar-expand-xxl navbar-dark bg-dark site-navbar" aria-label="Main navigation">
+  <div class="container">
+    <a class="navbar-brand fw-bold site-brand" href="{% url 'user:discover' %}">
+      <img src="{% static 'playtrace/favicon.svg' %}?v=brand-20261105" width="30" height="30" alt="">
+      <span class="brand-wordmark"><span>PLAY</span><span>TRACE</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-xxl-0">
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'discover' %}active{% endif %}" href="{% url 'user:discover' %}" {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'discover' %}aria-current="page"{% endif %}>Discover</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'store' %}active{% endif %}" href="{% url 'user:store' %}" {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'store' %}aria-current="page"{% endif %}>Store</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'patch_notes' %}active{% endif %}" href="{% url 'user:patch_notes' %}" {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name == 'patch_notes' %}aria-current="page"{% endif %}>Updates</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Play</a>
+          <ul class="dropdown-menu">
+            {% if user.is_authenticated and user.role == "USER" %}
+              <li><a class="dropdown-item" href="{% url 'user:library' %}">My Games</a></li>
+            {% endif %}
+            <li><a class="dropdown-item" href="{% url 'events:discover' %}?kind=TOURNAMENT">Tournaments</a></li>
+            <li><a class="dropdown-item" href="{% url 'engagement:leaderboard' %}">Leaderboard</a></li>
+          </ul>
+        </li>
+        {% if user.is_authenticated and user.role == "USER" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'user' and request.resolver_match.url_name != 'discover' and request.resolver_match.url_name != 'store' and request.resolver_match.url_name != 'patch_notes' or request.resolver_match.namespace == 'social' or request.resolver_match.namespace == 'engagement' and request.resolver_match.url_name != 'playtests' and request.resolver_match.url_name != 'leaderboard' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">My PlayTrace</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'user:profile' %}">Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'social:friends' %}">Friends</a></li>
+              <li><a class="dropdown-item" href="{% url 'social:inbox' %}">Messages</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:my_bugs' %}">Bug Reports</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:notifications' %}">Notifications{% if unread_notification_count %} <span class="badge rounded-pill text-bg-primary">{{ unread_notification_count }}</span>{% endif %}</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:wishlist' %}">Wishlist</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:access_history' %}">Access History</a></li>
+              <li><a class="dropdown-item" href="{% url 'payments:history' %}">My Purchases</a></li>
+            </ul>
+          </li>
+        {% elif user.is_authenticated and user.role == "ADMIN" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:dashboard' %}">Dashboard</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:game_list' %}">Games</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:payment_transactions' %}">Payment transactions</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:bug_list' %}">Bug triage</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:build_list' %}">QA</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:release_list' %}">Releases</a></li>
+              <li><a class="dropdown-item" href="{% url 'playtrace_admin:community_moderation' %}">Community moderation</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:notifications' %}">Inbox{% if unread_notification_count %} <span class="badge rounded-pill text-bg-primary">{{ unread_notification_count }}</span>{% endif %}</a></li>
+            </ul>
+          </li>
+        {% elif user.is_authenticated and user.role == "DEVELOPER" %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">My desk</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'developer:dashboard' %}">Dashboard</a></li>
+              <li><a class="dropdown-item" href="{% url 'user:notifications' %}">Inbox{% if unread_notification_count %} <span class="badge rounded-pill text-bg-primary">{{ unread_notification_count }}</span>{% endif %}</a></li>
+            </ul>
+          </li>
+        {% endif %}
+        {% if user.is_authenticated and user.role == "USER" and creator_channels %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'streams' and request.resolver_match.url_name != 'discover' or request.resolver_match.namespace == 'shorts' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Creator Studio</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'streams:schedule_stream' %}">Go Live</a></li>
+              <li><a class="dropdown-item" href="{% url 'streams:my_channel' %}">My Channel</a></li>
+              <li><a class="dropdown-item" href="{% url 'shorts:manage' %}">Clips</a></li>
+              <li><a class="dropdown-item" href="{% url 'streams:co_stream_inbox' %}">Co-stream Invites</a></li>
+            </ul>
+          </li>
+        {% elif user.is_authenticated and user.role == "USER" and not has_creator_channel %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'streams:create_channel' %}">Become a Creator</a>
+          </li>
+        {% endif %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'community' or request.resolver_match.namespace == 'lfg' or request.resolver_match.namespace == 'parties' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Communities</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'community:discover' %}">Discover Communities</a></li>
+            <li><a class="dropdown-item" href="{% url 'community:my_servers' %}">Servers</a></li>
+            <li><a class="dropdown-item" href="{% url 'community:channels' %}">Channels</a></li>
+            <li><a class="dropdown-item" href="{% url 'streams:discover' %}">Live Streams</a></li>
+            <li><a class="dropdown-item" href="{% url 'shorts:feed' %}">Shorts</a></li>
+            <li><a class="dropdown-item" href="{% url 'events:discover' %}">Events</a></li>
+            <li><a class="dropdown-item" href="{% url 'lfg:discover' %}">Find a Team</a></li>
+            <li><a class="dropdown-item" href="{% url 'parties:discover' %}">Parties</a></li>
+          </ul>
+        </li>
+      </ul>
+      <ul class="navbar-nav align-items-xxl-center mb-2 mb-xxl-0 site-navbar-account">
+        <li class="nav-item">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light mode">
+            <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"><span data-theme-icon>☾</span></span></span>
+            <span class="visually-hidden" data-theme-label>Light mode</span>
+          </button>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item"><span class="nav-link site-navbar-identity">{{ user.username }}</span></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'user:logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-outline-light btn-sm ms-lg-2">Sign out</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'user:login' %}">Sign in</a></li>
+          <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="{% url 'user:register' %}">Create account</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+{% if request.resolver_match.namespace == "playtrace_admin" or user.is_authenticated and user.role == "ADMIN" %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <nav aria-label="Control panel navigation">
+      <p class="admin-sidebar-heading">Workspace</p>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'playtrace_admin:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+      <p class="admin-sidebar-heading">Manage</p>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'game_list' or request.resolver_match.url_name == 'game_create' or request.resolver_match.url_name == 'game_detail' or request.resolver_match.url_name == 'game_edit' or request.resolver_match.url_name == 'screenshot_upload' or request.resolver_match.url_name == 'screenshot_delete' %}active{% endif %}" href="{% url 'playtrace_admin:game_list' %}">Game Management</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'payment_transactions' %}active{% endif %}" href="{% url 'playtrace_admin:payment_transactions' %}">Payment Transactions</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_detail' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}" href="{% url 'playtrace_admin:user_list' %}">User Management</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'developer_list' %}active{% endif %}" href="{% url 'playtrace_admin:developer_list' %}">Developer Management</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'creator_channels' or request.resolver_match.url_name == 'creator_channel_status' %}active{% endif %}" href="{% url 'playtrace_admin:creator_channels' %}">Creator Channels</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'bug_list' or request.resolver_match.url_name == 'bug_detail' or request.resolver_match.url_name == 'bug_comment' %}active{% endif %}" href="{% url 'playtrace_admin:bug_list' %}">Bug Triage</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'build_list' or request.resolver_match.url_name == 'build_detail' %}active{% endif %}" href="{% url 'playtrace_admin:build_list' %}">Build Review</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'release_list' or request.resolver_match.url_name == 'release_create' or request.resolver_match.url_name == 'release_edit' %}active{% endif %}" href="{% url 'playtrace_admin:release_list' %}">Release Management</a>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'community_moderation' or request.resolver_match.url_name == 'community_moderation_review' %}active{% endif %}" href="{% url 'playtrace_admin:community_moderation' %}">Community Moderation</a>
+      <p class="admin-sidebar-heading">System</p>
+      <a class="admin-nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}" href="{% url 'playtrace_admin:audit_log' %}">Audit Logs</a>
+    </nav>
+    <div class="admin-sidebar-note">Restricted workspace<br><span>Administrator access</span></div>
+  </aside>
+  <div class="admin-content">
+{% endif %}
+{% if request.resolver_match.namespace == "developer" %}
+<div class="developer-layout">
+  <aside class="developer-sidebar">
+    <nav aria-label="Developer workspace navigation">
+      <p class="developer-sidebar-heading">Workspace</p>
+      <a class="developer-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'developer:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Assigned issues</a>
+    </nav>
+    <div class="developer-sidebar-note">Developer workspace<br><span>Assigned reports and fix submissions</span></div>
+  </aside>
+  <div class="developer-content">
+{% endif %}
+<main class="{% if request.resolver_match.namespace == 'playtrace_admin' or user.is_authenticated and user.role == 'ADMIN' %}admin-main{% elif request.resolver_match.namespace == 'developer' %}developer-main{% else %}container py-4 site-main{% endif %} {% block main_class %}{% endblock %}">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+{% if request.resolver_match.namespace == "playtrace_admin" or user.is_authenticated and user.role == "ADMIN" %}
+    <footer class="admin-footer">PlayTrace administration <span>Authorized personnel only</span></footer>
+  </div>
+</div>
+{% elif request.resolver_match.namespace == "developer" %}
+    <footer class="developer-footer">PlayTrace developer workspace <span>Assigned issues and fix submissions</span></footer>
+  </div>
+</div>
+{% else %}
+<footer class="site-footer mt-auto">
+  <div class="container">
+    <div class="row g-4 site-footer-main">
+      <div class="col-lg-5">
+        <a class="site-footer-brand" href="{% url 'user:discover' %}">
+          <img src="{% static 'playtrace/favicon.svg' %}?v=brand-20261105" width="34" height="34" alt="">
+          <span class="brand-wordmark"><span>PLAY</span><span>TRACE</span></span>
+        </a>
+        <p class="site-footer-description">Discover great games, find your people, and help shape what comes next.</p>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <h2 class="site-footer-heading">Explore</h2>
+        <nav aria-label="Footer links" class="site-footer-links">
+          <a href="{% url 'user:store' %}">Store</a>
+          <a href="{% url 'user:patch_notes' %}">Updates</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'user:report_bug_any' %}">Report a bug</a>
+            <a href="{% url 'user:notifications' %}">Notifications</a>
+          {% else %}
+            <a href="{% url 'user:login' %}">Sign in</a>
+            <a href="{% url 'user:register' %}">Register</a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="col-sm-6 col-lg-4">
+        <h2 class="site-footer-heading">Built for better play</h2>
+        <p class="site-footer-note">PlayTrace is a demo environment. Razorpay Test Mode only; no real money is charged.</p>
+        <span class="site-footer-badge">Demo environment</span>
+      </div>
+    </div>
+    <div class="site-footer-bottom">
+      <span>&copy; {% now "Y" %} PlayTrace</span>
+      <span>Discover. Play. Improve.</span>
+    </div>
+  </div>
+</footer>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if request.resolver_match.namespace != "playtrace_admin" and request.resolver_match.namespace != "developer" and not user.is_authenticated or user.is_authenticated and user.role == "USER" %}
+  <script src="{% static 'user/js/site-enhancements.js' %}?v=theme-switch-20261108" defer></script>
+{% endif %}
+{% if user.is_authenticated and request.resolver_match.namespace != "playtrace_admin" and request.resolver_match.namespace != "developer" %}
+  <script src="{% static 'playtrace/notifications.js' %}" defer></script>
+{% endif %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

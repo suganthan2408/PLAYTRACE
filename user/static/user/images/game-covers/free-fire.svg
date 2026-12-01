@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Free Fire original cover art</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#17152d"/>
+      <stop offset=".52" stop-color="#8f302e"/>
+      <stop offset="1" stop-color="#f47a36"/>
+    </linearGradient>
+    <linearGradient id="flame" x2="0" y2="1">
+      <stop stop-color="#fff3a1"/>
+      <stop offset=".45" stop-color="#ffad48"/>
+      <stop offset="1" stop-color="#e34836"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="896" cy="191" r="112" fill="#ffd394" opacity=".72"/>
+  <path d="M0 390 129 306l124 50 146-156 159 174 136-101 142 104 143-138 221 132v158H0Z" fill="#35233b"/>
+  <path d="M0 477h1200v198H0Z" fill="#211c2b"/>
+  <path d="M0 510 147 420l97 55 74-114 117 112 86-80 126 86 119-132 107 135 127-98 200 132v159H0Z" fill="#171a28"/>
+  <path d="M180 541c31-71 14-99 57-158 23 48 42 63 45 100 30-34 40-68 75-111 17 61 48 96 24 169Zm529 19c23-50 13-79 43-126 23 33 28 57 33 82 28-29 31-52 62-89 16 53 43 81 22 133Z" fill="url(#flame)" opacity=".92"/>
+  <path d="m455 457 31-84 51-46 46 12 23 52-28 25-42-17-20 68-30 47h-79l26-38Z" fill="#111a26" stroke="#8bd4da" stroke-width="7"/>
+  <path d="m486 373 51-46 46 12 23 52-42 21-35-38-39 53Z" fill="#314354"/>
+  <path d="m537 327 46 12 23 52-42 21 5-49-32-14Z" fill="#172533"/>
+  <path d="m493 433 48-59 37 12-18 70-45 40h-62Z" fill="#667a7c"/>
+  <path d="m560 386 46 5 19 35-34 20-46-22Z" fill="#9cc5bf"/>
+  <path d="m520 359 15-44 35-10 33 24-8 39-41 4Z" fill="#f0c99b"/>
+  <path d="m535 315 35-10 33 24-8 39-21-19 5-24-34 0Z" fill="#d5a77f"/>
+  <path d="m602 386 67-35 47 12-73 47-42 17Zm58-31 16-40 57 7 12 22-53 20Z" fill="#dbe6e7"/>
+  <path d="m669 351 47 12-73 47-42 17 11-24 57-31Z" fill="#7999a2"/>
+  <path d="m676 315 57 7 12 22-53 20 9-28-30-7Z" fill="#f5ffff"/>
+  <path d="m489 459 54 18-17 31h-62Z" fill="#243642"/>
+  <path d="m551 374 10-25 12 24" fill="none" stroke="#fff0c8" stroke-width="5"/>
+  <path d="M0 0h1200v14H0Z" fill="#ffce87" opacity=".82"/>
+  <text x="66" y="95" fill="#ffdca8" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="10">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="590" fill="#fff" font-family="Arial, sans-serif" font-size="82" font-weight="900" letter-spacing="6">FREE FIRE</text>
+  <text x="68" y="636" fill="#ffd39a" font-family="Arial, sans-serif" font-size="21" letter-spacing="10">RISE THROUGH THE ASHES</text>
+</svg>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout · {{ payment.game.title }} · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <section class="card">
+        <div class="card-body p-4">
+          <div class="eyebrow">SECURE TEST CHECKOUT</div>
+          <h1 class="h2 mt-2">Buy {{ payment.game.title }}</h1>
+          <p>Razorpay Test Mode · INR</p>
+          <p class="h3">₹{{ amount_inr|floatformat:2 }}</p>
+          <p class="small text-muted">You will not be charged real money. Complete the test payment in Razorpay Checkout to add the game to your library.</p>
+          <form id="razorpay-checkout-form" method="post">
+            {% csrf_token %}
+            <button type="button" class="btn btn-primary btn-lg me-2" id="open-razorpay-checkout">Continue to Razorpay Checkout</button>
+            <button type="submit" class="btn btn-outline-light btn-lg" formaction="{% url 'payments:cancel' payment.pk %}">Cancel</button>
+          </form>
+          <div class="alert alert-info mt-3 d-none" id="checkout-status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{{ checkout_data|json_script:"razorpay-checkout-data" }}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="{% static 'payments/checkout.js' %}"></script>
+{% endblock %}

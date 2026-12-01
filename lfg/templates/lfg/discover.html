@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Find teammates · PlayTrace{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div><div class="eyebrow">LOOKING FOR GROUP</div><h1 class="h3 mb-0">Find teammates</h1></div>
+  <div class="d-flex gap-2">
+    {% if user.is_authenticated and user.role == "ADMIN" or user.is_staff %}<a class="btn btn-outline-light" href="{% url 'lfg:reports' %}">Report queue</a>{% endif %}
+    {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'lfg:create' %}">Create listing</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="card border-0 shadow-sm mb-4">
+  <div class="card-body"><div class="row g-3 align-items-end">
+    <div class="col-lg-4"><label class="form-label small text-uppercase text-muted" for="lfg-search">Search</label><input id="lfg-search" class="form-control" name="q" value="{{ search }}" placeholder="Game, role, or group title"></div>
+    <div class="col-lg-3"><label class="form-label small text-uppercase text-muted" for="lfg-game">Game</label><select id="lfg-game" class="form-select" name="game"><option value="">All games</option>{% for game in games %}<option value="{{ game.pk }}" {% if selected_game == game.pk|stringformat:"s" %}selected{% endif %}>{{ game.title }}</option>{% endfor %}</select></div>
+    <div class="col-lg-3"><label class="form-label small text-uppercase text-muted" for="lfg-region">Region</label><input id="lfg-region" class="form-control" name="region" value="{{ region }}" placeholder="Any region"></div>
+    <div class="col-lg-2"><label class="form-label small text-uppercase text-muted" for="lfg-skill">Skill</label><select id="lfg-skill" class="form-select" name="skill_level"><option value="">Any skill</option>{% for value, label in skill_levels %}<option value="{{ value }}" {% if selected_skill_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-lg-4"><label class="form-label small text-uppercase text-muted" for="lfg-role">Preferred role</label><input id="lfg-role" class="form-control" name="role" value="{{ role }}" placeholder="e.g. Support"></div>
+    <div class="col-lg-4"><label class="form-label small text-uppercase text-muted" for="lfg-language">Language</label><input id="lfg-language" class="form-control" name="language" value="{{ language }}" placeholder="e.g. English"></div>
+    <div class="col-lg-4"><button class="btn btn-outline-light w-100" type="submit">Filter listings</button></div>
+  </div></div>
+</form>
+<div class="row g-4">
+  {% for listing in listings %}
+    <div class="col-md-6 col-xl-4"><article class="card border-0 shadow-sm h-100"><div class="card-body d-flex flex-column">
+      <div class="d-flex justify-content-between gap-2"><span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ listing.game.title }}</span><span class="small text-muted">{{ listing.accepted_count|add:1 }} / {{ listing.max_players }} players</span></div>
+      <h2 class="h5 mt-3 mb-1"><a class="text-reset text-decoration-none" href="{% url 'lfg:detail' listing.pk %}">{{ listing.title }}</a></h2>
+      <div class="small text-muted mb-3">Hosted by {{ listing.creator.username }}{% if listing.region %} · {{ listing.region }}{% endif %}</div>
+      <p class="text-muted flex-grow-1">{{ listing.description|default:"Looking for players to join a session."|truncatewords:24 }}</p>
+      <div class="d-flex flex-wrap gap-2 small text-muted mb-3"><span>{{ listing.get_skill_level_display }}</span>{% if listing.preferred_role %}<span>· {{ listing.preferred_role }}</span>{% endif %}{% if listing.language %}<span>· {{ listing.language }}</span>{% endif %}</div>
+      <a class="btn btn-outline-light mt-auto" href="{% url 'lfg:detail' listing.pk %}">View group</a>
+    </div></article></div>
+  {% empty %}
+    <div class="col-12"><div class="empty-state">{% if search or region or selected_game or language or role or selected_skill_level %}<div class="eyebrow">NO MATCHES</div><h2 class="h5 mt-2">No active listings match those filters</h2><p>Try widening your search, region, game, or preferred role.</p><a class="btn btn-outline-light" href="{% url 'lfg:discover' %}">Clear filters</a>{% else %}<div class="eyebrow">FIND YOUR SQUAD</div><h2 class="h5 mt-2">No teammate listings are open right now</h2><p>Check back soon, or post your own listing to find players for your next session.</p>{% endif %}{% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'lfg:create' %}">Create a listing</a>{% endif %}</div></div>
+  {% endfor %}
+</div>
+{% if listings.paginator.num_pages > 1 %}
+  <nav class="mt-4" aria-label="Teammate listings"><ul class="pagination justify-content-center">
+    {% if listings.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ listings.previous_page_number }}&q={{ search|urlencode }}&region={{ region|urlencode }}&game={{ selected_game }}&language={{ language|urlencode }}&role={{ role|urlencode }}&skill_level={{ selected_skill_level|urlencode }}">Previous</a></li>{% endif %}
+    {% for page_num in listings.paginator.page_range %}
+      {% if page_num == listings.number %}<li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+      {% else %}<li class="page-item"><a class="page-link" href="?page={{ page_num }}&q={{ search|urlencode }}&region={{ region|urlencode }}&game={{ selected_game }}&language={{ language|urlencode }}&role={{ role|urlencode }}&skill_level={{ selected_skill_level|urlencode }}">{{ page_num }}</a></li>{% endif %}
+    {% endfor %}
+    {% if listings.has_next %}<li class="page-item"><a class="page-link" href="?page={{ listings.next_page_number }}&q={{ search|urlencode }}&region={{ region|urlencode }}&game={{ selected_game }}&language={{ language|urlencode }}&role={{ role|urlencode }}&skill_level={{ selected_skill_level|urlencode }}">Next</a></li>{% endif %}
+  </ul></nav>
+{% endif %}
+{% endblock %}

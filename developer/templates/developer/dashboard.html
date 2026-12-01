@@ -1,0 +1,56 @@
+,{% extends "base.html" %}
+{% block title %}Developer desk · PlayTrace{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="eyebrow">DEVELOPER DESK</div>
+  <h1 class="h2 mt-2 mb-1">Welcome back, {{ user.first_name|default:user.username }}.</h1>
+  <p class="text-muted">{{ active_count }} active issue{{ active_count|pluralize }} assigned to you.</p>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Bug report</th>
+          <th>Game</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Reporter</th>
+          <th>Last update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bug in bugs %}
+          <tr>
+            <td><code>{{ bug.reference }}</code></td>
+            <td><a href="{% url 'developer:bug_detail' bug.pk %}" aria-label="Open bug {{ bug.reference }}: {{ bug.title }}">{{ bug.title }}</a></td>
+            <td>{{ bug.game.title }}</td>
+            <td>
+              <span class="badge
+                {% if bug.severity == 'CRITICAL' %}text-bg-danger
+                {% elif bug.severity == 'HIGH' %}text-bg-warning
+                {% elif bug.severity == 'MEDIUM' %}text-bg-info
+                {% else %}text-bg-secondary{% endif %}">{{ bug.get_severity_display }}</span>
+            </td>
+            <td>
+              <span class="badge
+                {% if bug.status == 'VERIFIED' %}text-bg-success
+                {% elif bug.status == 'IN_PROGRESS' or bug.status == 'FIX_SUBMITTED' %}text-bg-primary
+                {% elif bug.status == 'CLOSED' %}text-bg-secondary
+                {% else %}text-bg-warning{% endif %}">{{ bug.get_status_display }}</span>
+            </td>
+            <td>{{ bug.reporter|default:"Deleted account" }}</td>
+            <td><small class="text-muted">{{ bug.updated_at|date:"M j, Y" }}</small></td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4"><div class="py-3"><h2 class="h5">You are all caught up</h2><p class="text-muted mb-0">There are no bugs assigned to you right now. New assignments from an admin will appear here.</p></div></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

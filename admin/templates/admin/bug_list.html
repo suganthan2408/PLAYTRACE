@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Bug triage · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Bug triage</h1>
+  <span class="text-muted">{{ bugs.paginator.count }} report{{ bugs.paginator.count|pluralize }}</span>
+</div>
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label" for="bug-q">Search</label>
+      <input id="bug-q" class="form-control" name="q" value="{{ search }}" placeholder="Title, reference, or description">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Status</label>
+      <select class="form-select" name="status">
+        <option value="">All</option>
+        {% for value,label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Severity</label>
+      <select class="form-select" name="severity">
+        <option value="">All</option>
+        {% for value,label in severities %}<option value="{{ value }}" {% if request.GET.severity == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Priority</label>
+      <select class="form-select" name="priority">
+        <option value="">All</option>
+        {% for value,label in priorities %}<option value="{{ value }}" {% if request.GET.priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Developer</label>
+      <select class="form-select" name="developer_id">
+        <option value="">All</option>
+        {% for developer in developers %}<option value="{{ developer.pk }}" {% if request.GET.developer_id == developer.pk|stringformat:"s" %}selected{% endif %}>{{ developer.username }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1 d-grid">
+      <button class="btn btn-primary">Go</button>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Report</th>
+          <th>Game</th>
+          <th>Severity</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Developer</th>
+          <th>Reported</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bug in bugs %}
+          <tr>
+            <td><code>{{ bug.reference }}</code></td>
+            <td><a href="{% url 'playtrace_admin:bug_detail' bug.pk %}">{{ bug.title }}</a></td>
+            <td>{{ bug.game.title }}</td>
+            <td>
+              <span class="badge {% if bug.severity == 'CRITICAL' %}text-bg-danger{% elif bug.severity == 'HIGH' %}text-bg-warning{% elif bug.severity == 'MEDIUM' %}text-bg-info{% else %}text-bg-secondary{% endif %}">
+                {{ bug.get_severity_display }}
+              </span>
+            </td>
+            <td>{{ bug.get_priority_display }}</td>
+            <td>
+              <span class="badge
+                {% if bug.status == 'VERIFIED' %}text-bg-success
+                {% elif bug.status == 'IN_PROGRESS' or bug.status == 'FIX_SUBMITTED' %}text-bg-primary
+                {% elif bug.status == 'CLOSED' %}text-bg-secondary
+                {% else %}text-bg-warning{% endif %}">{{ bug.get_status_display }}</span>
+            </td>
+            <td>{{ bug.developer|default:"—" }}</td>
+            <td><small>{{ bug.created_at|date:"M j, Y" }}</small></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8"><div class="empty-state"><h2 class="h5">No bug reports match these filters</h2><p>Try changing the search, status, severity, priority, or developer selection.</p><a class="btn btn-outline-primary" href="{% url 'playtrace_admin:bug_list' %}">Clear filters</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if bugs.has_other_pages %}
+  <nav class="mt-3" aria-label="Bug list pages">
+    <ul class="pagination justify-content-center">
+      {% if bugs.has_previous %}
+        <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&status={{ request.GET.status|urlencode }}&severity={{ request.GET.severity|urlencode }}&priority={{ request.GET.priority|urlencode }}&developer_id={{ request.GET.developer_id|urlencode }}&page={{ bugs.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ bugs.number }} of {{ bugs.paginator.num_pages }}</span></li>
+      {% if bugs.has_next %}
+        <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&status={{ request.GET.status|urlencode }}&severity={{ request.GET.severity|urlencode }}&priority={{ request.GET.priority|urlencode }}&developer_id={{ request.GET.developer_id|urlencode }}&page={{ bugs.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Echoes of the Wild original cover art</title>
+  <defs>
+    <linearGradient id="forest" x2="0" y2="1">
+      <stop stop-color="#071a2b"/>
+      <stop offset=".58" stop-color="#1b594c"/>
+      <stop offset="1" stop-color="#d49b54"/>
+    </linearGradient>
+    <radialGradient id="moon">
+      <stop stop-color="#fff3c2"/>
+      <stop offset="1" stop-color="#f0bd69" stop-opacity=".2"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#forest)"/>
+  <circle cx="855" cy="180" r="125" fill="url(#moon)"/>
+  <path d="M0 460 190 300l118 142 154-237 163 252 144-187 160 185 144-142 127 129v233H0Z" fill="#0b302f"/>
+  <path d="M0 520 163 411l140 124 157-171 161 170 150-118 190 127 127-111 112 86v157H0Z" fill="#17483c"/>
+  <g fill="#071f25">
+    <path d="M166 516 223 275l59 241Zm-18 0h153v22H148Zm642-19 73-294 74 294Zm-21 0h191v25H769Zm202 1 43-184 45 184Zm-13 0h118v20H958Z"/>
+  </g>
+  <ellipse cx="607" cy="514" rx="122" ry="25" fill="#071b22" opacity=".75"/>
+  <path d="m506 476 26-130 71-66 71 66 27 130Z" fill="#132f34" stroke="#cfb577" stroke-width="7"/>
+  <path d="m532 346 71-66 71 66-71 48Z" fill="#54725a"/>
+  <path d="m532 346 71 48v82l-71-15Z" fill="#203f3b"/>
+  <path d="m603 394 71-48v115l-71 15Z" fill="#0c282d"/>
+  <path d="m559 475 14-66 30-28 31 28 14 66Z" fill="#d2a968"/>
+  <path d="m603 381 31 28-31 13Z" fill="#f1d594"/>
+  <path d="M0 0h1200v675H0Z" fill="none" stroke="#d6b474" stroke-width="22" opacity=".12"/>
+  <path d="m535 475 68-81v94Zm68-81 67-48v142Z" fill="#c6e8aa" opacity=".18"/>
+  <circle cx="603" cy="351" r="12" fill="#fff3c2"/>
+  <path d="m590 351 13-27 13 27-13 25Z" fill="#fff0b4" opacity=".75"/>
+  <path d="M580 675c-6-111 20-176 58-234 34 68 65 134 64 234Z" fill="#d9aa67" opacity=".8"/>
+  <path d="M590 675c10-89 29-145 48-191 20 57 40 112 43 191Z" fill="#f3d28a" opacity=".65"/>
+  <g fill="#b9dd98" opacity=".8">
+    <circle cx="380" cy="390" r="6"/><circle cx="465" cy="333" r="4"/><circle cx="723" cy="400" r="6"/>
+    <circle cx="928" cy="348" r="5"/><circle cx="319" cy="475" r="4"/><circle cx="817" cy="300" r="4"/>
+  </g>
+  <text x="66" y="95" fill="#d2e8b3" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="10">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="590" fill="#fff4d2" font-family="Georgia, serif" font-size="64" font-weight="700">ECHOES OF THE WILD</text>
+  <text x="68" y="632" fill="#d2e8b3" font-family="Arial, sans-serif" font-size="19" letter-spacing="7">THE FOREST REMEMBERS</text>
+</svg>

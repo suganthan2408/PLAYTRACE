@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Create channel{% else %}Edit channel{% endif %} · {{ server.name }}{% endblock %}
+{% block content %}<div class="row justify-content-center"><div class="col-lg-7"><div class="card border-0 shadow-sm"><div class="card-body p-4 p-lg-5">
+  <div class="eyebrow">{{ server.name }}</div><h1 class="h3 mb-1">{% if creating %}Create channel{% else %}Edit #{{ channel.name }}{% endif %}</h1><p class="text-muted mb-4">Set channel type, access and topic.</p>
+  <form method="post">{% csrf_token %}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|join:"; " }}</div>{% endif %}</div>{% endfor %}<button class="btn btn-primary" type="submit">{% if creating %}Create channel{% else %}Save channel{% endif %}</button><a class="btn btn-outline-light ms-2" href="{% if channel %}{% url 'community:channel' server.slug channel.pk %}{% else %}{% url 'community:server' server.slug %}{% endif %}">Cancel</a></form>
+</div></div></div></div>{% endblock %}

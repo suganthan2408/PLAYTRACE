@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Build submissions · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Build submissions</h1>
+  <span class="text-muted">{{ builds.paginator.count }} build{{ builds.paginator.count|pluralize }}</span>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Game</th>
+          <th>Version</th>
+          <th>Linked bug</th>
+          <th>Submitter</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Reviewed by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for build in builds %}
+          <tr>
+            <td>{{ build.game.title }}</td>
+            <td><a href="{% url 'playtrace_admin:build_detail' build.pk %}">{{ build.version }}</a></td>
+            <td>
+              {% if build.bug %}
+                <a href="{% url 'playtrace_admin:bug_detail' build.bug.pk %}">{{ build.bug.reference }}</a>
+              {% else %}—{% endif %}
+            </td>
+            <td>{{ build.submitter|default:"Deleted account" }}</td>
+            <td>
+              <span class="badge
+                {% if build.status == 'APPROVED' %}text-bg-success
+                {% elif build.status == 'REJECTED' %}text-bg-danger
+                {% else %}text-bg-warning{% endif %}">{{ build.get_status_display }}</span>
+            </td>
+            <td><small>{{ build.submitted_at|date:"M j, Y H:i" }}</small></td>
+            <td>{{ build.reviewed_by|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7"><div class="empty-state"><h2 class="h5">No build submissions yet</h2><p>Developer-submitted builds will appear here for QA review.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if builds.has_other_pages %}
+  <nav class="mt-3" aria-label="Build list pages">
+    <ul class="pagination justify-content-center">
+      {% if builds.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ builds.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ builds.number }} of {{ builds.paginator.num_pages }}</span></li>
+      {% if builds.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ builds.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Following · PlayTrace{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="eyebrow">FOLLOWING</div>
+        <h1 class="h3 mt-2">People you follow</h1>
+        {% if following %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for item in following %}
+              <li class="list-group-item bg-transparent px-0"><a href="{% url 'social:profile' item.followee.username %}" class="text-decoration-none">{{ item.followee.username }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state mt-3">
+            <h3 class="h5">Your feed grows with the people you follow</h3>
+            <p>Open a player’s profile to follow their creator updates and activity.</p>
+            <a class="btn btn-primary" href="{% url 'community:discover' %}">Explore communities</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="eyebrow">FOLLOWERS</div>
+        <h2 class="h3 mt-2">Following you</h2>
+        {% if followers %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for item in followers %}
+              <li class="list-group-item bg-transparent px-0"><a href="{% url 'social:profile' item.follower.username %}" class="text-decoration-none">{{ item.follower.username }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state mt-3">
+            <h3 class="h5">Your community is just getting started</h3>
+            <p>Complete your profile so players can learn more about you when they visit.</p>
+            <a class="btn btn-outline-light" href="{% url 'social:edit_profile' %}">Edit profile</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

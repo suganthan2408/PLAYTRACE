@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Releases · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Releases</h1>
+  <a class="btn btn-primary" href="{% url 'playtrace_admin:release_create' %}">Create release</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Game</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th>Builds</th>
+          <th>Patch notes</th>
+          <th>Published</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for release in releases %}
+          <tr>
+            <td>{{ release.game.title }}</td>
+            <td>{{ release.version }}</td>
+            <td>
+              <span class="badge {% if release.status == 'PUBLISHED' %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+                {{ release.get_status_display }}
+              </span>
+            </td>
+            <td>{{ release.builds.count }}</td>
+            <td>{{ release.patch_notes.count }}</td>
+            <td>
+              {% if release.published_at %}
+                <small>{{ release.published_at|date:"M j, Y" }}</small>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if release.status == "DRAFT" %}
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'playtrace_admin:release_edit' release.pk %}">Manage draft</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7"><div class="empty-state"><h2 class="h5">No releases recorded yet</h2><p>Create a release after QA approves a build. Draft releases can be edited before publication.</p><a class="btn btn-primary" href="{% url 'playtrace_admin:release_create' %}">Create a release</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if releases.has_other_pages %}
+  <nav class="mt-3" aria-label="Release list pages">
+    <ul class="pagination justify-content-center">
+      {% if releases.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ releases.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ releases.number }} of {{ releases.paginator.num_pages }}</span></li>
+      {% if releases.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ releases.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

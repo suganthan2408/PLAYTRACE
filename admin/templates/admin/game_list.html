@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Games · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h2">Game management</h1><a class="btn btn-primary" href="{% url 'playtrace_admin:game_create' %}">Add game</a></div>
+<p class="text-muted">Create, publish, and maintain catalog records. Games with ownership, bugs, builds, or releases cannot be deleted.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Game</th><th>Genre</th><th>Version</th><th>Visibility</th><th>Price</th><th>Sales</th><th>Reports</th><th>Owners</th><th></th></tr></thead><tbody>
+{% for game in games %}<tr>
+  <td><a href="{% url 'playtrace_admin:game_detail' game.pk %}">{{ game.title }}</a></td>
+  <td>{{ game.get_genre_display|default:"—" }}</td>
+  <td>{{ game.version|default:"—" }}</td>
+  <td>{% if game.is_published %}<span class="badge text-bg-success">Published</span>{% else %}<span class="badge text-bg-secondary">Unpublished</span>{% endif %}</td>
+  <td>{% if game.sales_enabled %}₹{{ game.price }}{% else %}Free demo{% endif %}</td>
+  <td>{% if game.sales_enabled %}<span class="badge text-bg-success">Enabled</span>{% else %}<span class="badge text-bg-secondary">Disabled</span>{% endif %}</td>
+  <td>{{ game.bug_count }}</td>
+  <td>{{ game.owner_count }}</td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'playtrace_admin:game_edit' game.pk %}">Edit</a> <form class="d-inline" method="post" action="{% url 'playtrace_admin:game_delete' game.pk %}" onsubmit="return confirm('Delete this game only if it has no history?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></td>
+</tr>
+{% empty %}<tr><td colspan="9"><div class="empty-state"><h2 class="h5">Your catalog is ready for its first game</h2><p>Add a game to begin managing its publication, builds, reports, and releases.</p><a class="btn btn-primary" href="{% url 'playtrace_admin:game_create' %}">Add a game</a></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Create release · PlayTrace admin{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card"><div class="card-body p-4"><h1 class="h3">Create a draft release</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Create draft</button></form></div></div></div></div>
+{% endblock %}

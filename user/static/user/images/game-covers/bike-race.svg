@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Bike Race original cover art</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f8a94b"/>
+      <stop offset=".55" stop-color="#e94e43"/>
+      <stop offset="1" stop-color="#37213d"/>
+    </linearGradient>
+    <linearGradient id="track" x2="0" y2="1">
+      <stop stop-color="#563f54"/>
+      <stop offset="1" stop-color="#161827"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="902" cy="174" r="95" fill="#ffe5a0" opacity=".92"/>
+  <path d="m0 390 160-140 138 88 164-161 148 157 160-112 142 110 133-99 155 116v145H0Z" fill="#63364a"/>
+  <path d="M0 460h1200v215H0Z" fill="url(#track)"/>
+  <path d="m0 614 275-92 206 57 202-127 174 44 343-114v293H0Z" fill="#171c2c"/>
+  <path d="m0 577 320-95 204 58 207-120 210 42 259-92" fill="none" stroke="#ffb751" stroke-width="15"/>
+  <path d="m494 475 110-83 82 28 56 70-67 42-140-8Z" fill="#ecf1f3" stroke="#fff1c8" stroke-width="7"/>
+  <path d="m604 392 82 28 56 70-67 42 21-41-44-44-73-22Z" fill="#aabec3"/>
+  <path d="m548 438 38-105 91-25 43 29-78 24-37 88Z" fill="#283448"/>
+  <path d="m586 333 91-25 43 29-77 24-68 77-39-5Z" fill="#516679"/>
+  <path d="m586 333 91-25 14 15-78 26-32 58-22-5Z" fill="#dce8e7"/>
+  <path d="m646 369 82-21 18 16-84 37Z" fill="#f0c77e"/>
+  <path d="m700 395 63-17 22 17-34 67-37 0 30-50Z" fill="#ef5947"/>
+  <path d="m556 454 105 0-41 27-79-11Z" fill="#7899a5"/>
+  <path d="m525 516 82 2 15 13-97 0Zm206-2 42-9 12 14-56 13Z" fill="#dce7dc"/>
+  <circle cx="525" cy="518" r="64" fill="#18202c" stroke="#f4d18c" stroke-width="13"/>
+  <circle cx="731" cy="518" r="64" fill="#18202c" stroke="#f4d18c" stroke-width="13"/>
+  <circle cx="525" cy="518" r="10" fill="#f4d18c"/>
+  <circle cx="731" cy="518" r="10" fill="#f4d18c"/>
+  <path d="m525 518 82-101 124 101H525l111-18-29-83" fill="none" stroke="#91d8dc" stroke-width="11"/>
+  <path d="m530 518 78-95 110 95" fill="none" stroke="#344957" stroke-width="5"/>
+  <path d="m525 518 82-101 14 83 110 18" fill="none" stroke="#f4d18c" stroke-width="4"/>
+  <path d="M0 0h1200v14H0Z" fill="#ffe5a0" opacity=".85"/>
+  <text x="66" y="95" fill="#fff1cb" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="10">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="590" fill="#fff" font-family="Arial, sans-serif" font-size="82" font-weight="900" letter-spacing="5">BIKE RACE</text>
+  <text x="68" y="636" fill="#ffd49a" font-family="Arial, sans-serif" font-size="21" letter-spacing="10">RIDE THE RIDGE</text>
+</svg>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Roles · {{ server.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Roles</h1>
+      <p class="text-muted mb-0">{{ server.name }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{% url 'community:server' server.slug %}">Back to server</a>
+      <a class="btn btn-primary" href="{% url 'community:role_create' server.slug %}">Create role</a>
+    </div>
+  </div>
+
+  <section class="card border-0 shadow-sm mb-4">
+    <div class="card-header"><h2 class="h5 mb-0">Server roles</h2></div>
+    <div class="list-group list-group-flush">
+      {% for row in roles %}
+        <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <span class="badge" style="background-color: {{ row.role.color }}">{{ row.role.name }}</span>
+            <span class="small text-muted ms-2">{{ row.member_count }} members · rank {{ row.role.position }}</span>
+          </div>
+          {% if row.editable %}
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'community:role_edit' server.slug row.role.pk %}">Edit</a>
+              {% if row.can_delete %}
+                <form method="post" action="{% url 'community:role_delete' server.slug row.role.pk %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm">
+    <div class="card-header"><h2 class="h5 mb-0">Member role assignments</h2></div>
+    <div class="list-group list-group-flush">
+      {% for membership in memberships %}
+        {% if membership.user_id != server.owner_id %}
+          <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span>{{ membership.user.username }}</span>
+            <form method="post" action="{% url 'community:role_assign' server.slug membership.user_id %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <select name="role" class="form-select form-select-sm" aria-label="Role for {{ membership.user.username }}">
+                <option value="">Default access</option>
+                {% for role in assignable_roles %}
+                  <option value="{{ role.pk }}" {% if membership.role_id == role.pk %}selected{% endif %}>{{ role.name }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+            </form>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="list-group-item text-muted mb-0">No members are available for assignment.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

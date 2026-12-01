@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}{{ bug.title }} · Developer desk{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'developer:dashboard' %}" class="btn btn-sm btn-outline-secondary">← Developer desk</a>
+</div>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">{{ bug.title }}</h1>
+    <p class="text-muted mb-0">
+      <code>{{ bug.reference }}</code> ·
+      {{ bug.game.title }} ·
+      Reported {{ bug.created_at|date:"M j, Y" }}
+    </p>
+  </div>
+  <div>
+    <span class="badge
+      {% if bug.severity == 'CRITICAL' %}text-bg-danger
+      {% elif bug.severity == 'HIGH' %}text-bg-warning
+      {% elif bug.severity == 'MEDIUM' %}text-bg-info
+      {% else %}text-bg-secondary{% endif %} me-1">{{ bug.get_severity_display }}</span>
+    <span class="badge
+      {% if bug.status == 'VERIFIED' %}text-bg-success
+      {% elif bug.status == 'IN_PROGRESS' or bug.status == 'FIX_SUBMITTED' %}text-bg-primary
+      {% elif bug.status == 'CLOSED' %}text-bg-secondary
+      {% else %}text-bg-warning{% endif %}">{{ bug.get_status_display }}</span>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- LEFT: Report details, fix history, comments -->
+  <div class="col-lg-7">
+    <!-- Report -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Report and reproduction steps</h2>
+        <p>{{ bug.description|linebreaksbr }}</p>
+        {% if bug.expected_behavior %}
+          <h3 class="h6">Expected behavior</h3>
+          <p>{{ bug.expected_behavior|linebreaksbr }}</p>
+        {% endif %}
+        {% if bug.actual_behavior %}
+          <h3 class="h6">Actual behavior</h3>
+          <p>{{ bug.actual_behavior|linebreaksbr }}</p>
+        {% endif %}
+        <h3 class="h6">Steps to reproduce</h3>
+        <p>{{ bug.reproduction_steps|linebreaksbr }}</p>
+        <div class="row g-2 small text-muted">
+          {% if bug.affected_version %}<div class="col-sm-4"><strong>Version:</strong> {{ bug.affected_version }}</div>{% endif %}
+          {% if bug.device %}<div class="col-sm-4"><strong>Device:</strong> {{ bug.device }}</div>{% endif %}
+          {% if bug.operating_system %}<div class="col-sm-4"><strong>OS:</strong> {{ bug.operating_system }}</div>{% endif %}
+          {% if bug.environment_info %}<div class="col-sm-8"><strong>Environment:</strong> {{ bug.environment_info }}</div>{% endif %}
+        </div>
+        {% if bug.evidence or bug.video %}
+          <div class="mt-3">
+            {% if bug.evidence %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'playtrace_admin:protected_upload' kind='evidence' object_id=bug.pk %}">View reporter's evidence</a>{% endif %}
+            {% if bug.video %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'playtrace_admin:protected_upload' kind='video' object_id=bug.pk %}">View reporter's video</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Fix submissions and QA feedback -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Fix submissions and QA feedback</h2>
+        {% for submission in bug.fix_submissions.all %}
+          <div class="border-bottom mb-3 pb-3">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold">{{ submission.submitted_at|date:"M j, Y H:i" }}</span>
+              <span class="badge
+                {% if submission.status == 'PASSED' %}text-bg-success
+                {% elif submission.status == 'FAILED' %}text-bg-danger
+                {% else %}text-bg-warning{% endif %}">{{ submission.get_status_display }}</span>
+            </div>
+            <p class="mt-2">{{ submission.fix_details|linebreaksbr }}</p>
+            {% if submission.commit_reference %}
+              <p><a href="{{ submission.commit_reference }}" target="_blank" rel="noopener noreferrer">View commit / PR ↗</a></p>
+            {% endif %}
+            {% for build in submission.builds.all %}
+              <div class="border rounded p-2 mt-2">
+                <div class="d-flex justify-content-between">
+                  <small class="fw-semibold">Build v{{ build.version }}</small>
+                  <span class="badge
+                    {% if build.status == 'APPROVED' %}text-bg-success
+                    {% elif build.status == 'REJECTED' %}text-bg-danger
+                    {% else %}text-bg-warning{% endif %}">{{ build.get_status_display }}</span>
+                </div>
+                {% if build.reviewer_feedback %}
+                  <p class="small text-muted mt-1 mb-0"><strong>QA feedback:</strong> {{ build.reviewer_feedback }}</p>
+                {% endif %}
+                {% for release in build.releases.all %}
+                  <p class="small mt-1 mb-0">
+                    Release v{{ release.version }}:
+                    <span class="fw-semibold">{{ release.get_status_display }}</span>
+                  </p>
+                {% endfor %}
+                {% for review in build.reviews.all %}
+                  <p class="small mt-1 mb-0">{{ review.get_decision_display }} by {{ review.reviewer|default:"Staff" }} · {{ review.reviewed_at|date:"M j, Y" }}</p>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No fix has been submitted yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Comments</h2>
+        {% for comment in bug.comments.all %}
+          <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+              <strong>{{ comment.author|default:"Deleted account" }}</strong>
+              <small class="text-muted">{{ comment.created_at|date:"M j, Y H:i" }}</small>
+            </div>
+            <p class="mt-1 mb-0">{{ comment.body|linebreaksbr }}</p>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-2">No comments yet.</p>
+        {% endfor %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_comment">
+          <div class="mb-2">
+            <label class="form-label visually-hidden" for="{{ comment_form.body.id_for_label }}">Add comment</label>
+            {{ comment_form.body }}
+            {% if comment_form.body.errors %}<div class="text-danger small mt-1">{{ comment_form.body.errors }}</div>{% endif %}
+          </div>
+          <button class="btn btn-outline-secondary btn-sm">Post comment</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Actions panel -->
+  <div class="col-lg-5">
+    <!-- Start work -->
+    {% if bug.status == "TRIAGED" %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5">Start investigation</h2>
+          <p class="small text-muted">Move this report to <strong>In progress</strong> to begin your fix. You must do this before submitting a build.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="start_work">
+            <button class="btn btn-primary w-100">Start investigation</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Investigation notes -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Investigation notes</h2>
+        <p class="small text-muted">Private notes for your investigation. Not shown to the reporter.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_notes">
+          {% for field in investigation_form %}
+            <div class="mb-3">
+              <label class="form-label visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-outline-primary btn-sm">Save notes</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Submit fix -->
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Submit fix and build</h2>
+        {% if bug.status == "IN_PROGRESS" %}
+          <p class="small text-muted">Provide fix details, an optional Git/PR URL, a version identifier, and an optional build artifact (ZIP, 7Z, APK, or EXE — max 100 MB). Your submission will be sent to QA.</p>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="submit_fix">
+            {% for field in fix_form %}
+              <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+              </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100">Submit for QA review</button>
+          </form>
+        {% else %}
+          <p class="text-muted">Current status: <strong>{{ bug.get_status_display }}</strong>.</p>
+          {% if bug.status == "FIX_SUBMITTED" %}
+            <div class="alert alert-info mb-0">Your fix is awaiting QA review. The QA decision will appear here and in your inbox.</div>
+          {% elif bug.status == "VERIFIED" %}
+            <div class="alert alert-success mb-0">This bug has been verified as fixed.</div>
+          {% elif bug.status == "CLOSED" %}
+            <div class="alert alert-secondary mb-0">This report has been closed.</div>
+          {% else %}
+            <p class="small text-muted">The bug must be <strong>In progress</strong> before a fix can be submitted.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Activity log -->
+    <div class="card mt-3">
+      <div class="card-body">
+        <h2 class="h5">Activity log</h2>
+        {% for activity in bug.activities.all %}
+          <div class="border-bottom pb-2 mb-2 small">
+            <span>{{ activity.message }}</span><br>
+            <span class="text-muted">{{ activity.actor|default:"System" }} · {{ activity.created_at|date:"M j, Y H:i" }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No activity yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

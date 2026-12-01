@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Friends · PlayTrace{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="eyebrow">FRIENDS</div>
+        <h1 class="h3 mt-2">Your friends</h1>
+        {% if friendships %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for friendship in friendships %}
+              {% if friendship.user_a == me %}
+                {% with user=friendship.user_b %}
+                  <li class="list-group-item bg-transparent px-0"><a href="{% url 'social:profile' user.username %}" class="text-decoration-none">{{ user.username }}</a></li>
+                {% endwith %}
+              {% else %}
+                {% with user=friendship.user_a %}
+                  <li class="list-group-item bg-transparent px-0"><a href="{% url 'social:profile' user.username %}" class="text-decoration-none">{{ user.username }}</a></li>
+                {% endwith %}
+              {% endif %}
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state mt-3">
+            <div class="eyebrow">YOUR GAMING CIRCLE</div>
+            <h2 class="h5 mt-2">Your friends will show up here</h2>
+            <p>Meet players in public communities, then visit a player’s profile to send a friend request.</p>
+            <a class="btn btn-primary" href="{% url 'community:discover' %}">Explore communities</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="eyebrow">PENDING IN</div>
+        {% if pending_in %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for request in pending_in %}
+              <li class="list-group-item bg-transparent px-0">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                  <a href="{% url 'social:profile' request.sender.username %}" class="text-decoration-none">{{ request.sender.username }}</a>
+                  <div class="d-flex gap-2">
+                    <form method="post" action="{% url 'social:respond_friend_request' request.pk %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><button class="btn btn-sm btn-primary">Accept</button></form>
+                    <form method="post" action="{% url 'social:respond_friend_request' request.pk %}">{% csrf_token %}<input type="hidden" name="action" value="decline"><button class="btn btn-sm btn-outline-light">Decline</button></form>
+                  </div>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state--compact mt-3">
+            <p class="mb-0">No incoming friend requests. New requests will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="eyebrow">PENDING OUT</div>
+        {% if pending_out %}
+          <ul class="list-group list-group-flush mt-3">
+            {% for request in pending_out %}
+              <li class="list-group-item bg-transparent px-0"><a href="{% url 'social:profile' request.receiver.username %}" class="text-decoration-none">{{ request.receiver.username }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state empty-state--compact mt-3">
+            <p class="mb-0">You have no pending sent requests.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

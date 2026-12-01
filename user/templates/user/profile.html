@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My profile · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container profile-page">
+  <header class="profile-header">
+    <div class="profile-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+    <div class="profile-heading">
+      <span class="eyebrow">YOUR PLAYTRACE ACCOUNT</span>
+      <h1>{{ user.first_name|default:user.username }}</h1>
+      <p>{{ user.email|default:"Add an email address to your profile." }}</p>
+      <div class="profile-meta">
+        <span>{{ user.get_role_display }}</span>
+        <span>Member since {{ user.date_joined|date:"M j, Y" }}</span>
+      </div>
+    </div>
+    <div class="profile-header-actions">
+      <a class="btn btn-outline-light profile-edit-link" href="{% url 'user:profile_edit' %}">Edit profile</a>
+      <a class="btn btn-outline-light" href="{% url 'user:password_change' %}">Change password</a>
+    </div>
+  </header>
+
+  {% if user.role == "USER" %}
+    <section class="profile-section" aria-labelledby="account-overview-title">
+      <div class="profile-section-heading">
+        <div>
+          <span class="eyebrow">PLAYER HOME</span>
+          <h2 id="account-overview-title">Your activity</h2>
+          <p class="profile-section-description">A snapshot of your games, reports, and account activity.</p>
+        </div>
+        <span class="profile-last-sign-in"><span>Last sign in</span><strong>{{ user.last_login|date:"M j, Y"|default:"Not recorded" }}</strong></span>
+      </div>
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:library' %}"><span>Games owned</span><strong>{{ ownership_count }}</strong><small>Open your library <span aria-hidden="true">→</span></small></a></div>
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:my_bugs' %}"><span>Bug reports</span><strong>{{ bug_count }}</strong><small>View all reports <span aria-hidden="true">→</span></small></a></div>
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:my_bugs' %}?status=IN_PROGRESS"><span>Open issues</span><strong>{{ open_bug_count }}</strong><small>Track progress <span aria-hidden="true">→</span></small></a></div>
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:my_bugs' %}?status=VERIFIED"><span>Resolved issues</span><strong>{{ resolved_bug_count }}</strong><small>See completed reports <span aria-hidden="true">→</span></small></a></div>
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:wishlist' %}"><span>Wishlist</span><strong>{{ wishlist_count }}</strong><small>View saved games <span aria-hidden="true">→</span></small></a></div>
+        <div class="col-6 col-md-4 col-xl-2"><a class="card profile-stat" href="{% url 'user:notifications' %}"><span>Unread inbox</span><strong>{{ unread_count }}</strong><small>Open notifications <span aria-hidden="true">→</span></small></a></div>
+      </div>
+      <nav class="profile-quick-links" aria-label="Player shortcuts">
+        <a class="btn btn-primary" href="{% url 'user:store' %}">Explore games <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline-light" href="{% url 'user:library' %}">My library</a>
+        <a class="btn btn-outline-light" href="{% url 'user:report_bug_any' %}">Report a bug</a>
+        <a class="btn btn-outline-light" href="{% url 'user:notifications' %}">View inbox</a>
+      </nav>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profile-games-title">
+      <div class="profile-section-heading">
+        <div>
+          <span class="eyebrow">YOUR COLLECTION</span>
+          <h2 id="profile-games-title">Recently added games</h2>
+          <p class="profile-section-description">Pick up where you left off in your library.</p>
+        </div>
+        <a href="{% url 'user:library' %}">View library</a>
+      </div>
+      <div class="row g-3">
+        {% for game in recent_games %}
+          <div class="col-sm-6 col-lg-3"><article class="card game-card h-100">
+            {% include "user/game_cover.html" with game=game %}
+            <div class="card-body"><h3>{{ game.title }}</h3><p class="game-meta">{% if game.genre %}{{ game.get_genre_display }}{% endif %}{% if game.version %} · v{{ game.version }}{% endif %}</p><a class="btn btn-outline-light mt-auto" href="{% url 'user:game_detail' game.slug %}">View game</a></div>
+          </article></div>
+        {% empty %}
+          <div class="col-12"><div class="empty-state"><p class="mb-3">Your library is ready for its first game.</p><a class="btn btn-primary" href="{% url 'user:store' %}">Explore the store</a></div></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profile-reports-title">
+      <div class="profile-section-heading">
+        <div>
+          <span class="eyebrow">SUPPORT</span>
+          <h2 id="profile-reports-title">Recent bug reports</h2>
+          <p class="profile-section-description">Follow the latest changes to your reports.</p>
+        </div>
+        <a href="{% url 'user:my_bugs' %}">All reports</a>
+      </div>
+      <div class="list-group profile-activity">
+        {% for bug in recent_bugs %}
+          <a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="{% url 'user:bug_detail' bug.pk %}">
+            <span><strong>{{ bug.title }}</strong><small>{{ bug.game.title }} · {{ bug.updated_at|date:"M j, Y" }}</small></span>
+            <span class="badge text-bg-secondary align-self-center">{{ bug.get_status_display }}</span>
+          </a>
+        {% empty %}
+          <div class="empty-state">Your report updates will appear here.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="profile-section" aria-labelledby="profile-updates-title">
+      <div class="profile-section-heading">
+        <div>
+          <span class="eyebrow">WHAT'S NEW</span>
+          <h2 id="profile-updates-title">Latest game updates</h2>
+          <p class="profile-section-description">Recent releases from games in the PlayTrace community.</p>
+        </div>
+        <a href="{% url 'user:patch_notes' %}">All updates</a>
+      </div>
+      <div class="row g-3">
+        {% for note in latest_patch_notes %}
+          <div class="col-md-4"><article class="card profile-update-card h-100"><div class="card-body">
+            <span class="profile-update-game">{{ note.release.game.title }} <span aria-hidden="true">·</span> v{{ note.release.version }}</span>
+            <h3>{{ note.title }}</h3>
+            <p>{{ note.content|truncatewords:24 }}</p>
+          </div></article></div>
+        {% empty %}
+          <div class="col-12"><div class="empty-state">Published game updates will appear here.</div></div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+{% endblock %}

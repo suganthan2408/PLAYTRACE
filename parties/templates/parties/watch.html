@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Watch Together · {{ session.room.name }}{% endblock %}
+{% block content %}
+<div class="mb-3"><a class="small text-muted text-decoration-none" href="{% url 'parties:detail' session.room.pk %}">← {{ session.room.name }}</a></div>
+<div class="row justify-content-center"><div class="col-lg-9"><div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3"><div><div class="eyebrow">WATCH TOGETHER · {{ session.room.name }}</div><h1 class="h3 mb-0">{{ session.short.title }}</h1></div><div id="watch-status" class="small text-muted" aria-live="polite">Connecting to sync…</div></div>
+  <div class="bg-black rounded overflow-hidden"><video id="shared-video" class="w-100 d-block" {% if is_host %}controls{% endif %} playsinline preload="metadata" {% if session.short.thumbnail %}poster="{% url 'shorts:media' session.short.pk 'thumbnail' %}"{% endif %} style="max-height:75vh;object-fit:contain;"><source src="{% url 'shorts:media' session.short.pk 'video' %}">Your browser does not support video playback.</video></div>
+  <p class="small text-muted mt-3 mb-0">{% if is_host %}You control playback for everyone in this room.{% else %}Playback follows the party host.{% endif %} Synchronization is supported for this uploaded Short, not external livestream providers.</p>
+</div></div>
+<script>
+  (() => {
+    const video = document.getElementById("shared-video");
+    const status = document.getElementById("watch-status");
+    const isHost = {{ is_host|yesno:"true,false" }};
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${protocol}://${window.location.host}/ws/watch/{{ session.pk }}/`);
+    let applyingRemote = false;
+    let lastSentAt = 0;
+    const sendState = () => {
+      if (!isHost || applyingRemote || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({type: "playback", position: video.currentTime || 0, is_playing: !video.paused}));
+    };
+    socket.addEventListener("open", () => { status.textContent = isHost ? "You are hosting playback" : "Synced to host"; });
+    socket.addEventListener("close", () => { status.textContent = "Sync disconnected"; });
+    socket.addEventListener("error", () => { status.textContent = "Sync unavailable; playback may be local only"; });
+    socket.addEventListener("message", async (event) => {
+      const state = JSON.parse(event.data);
+      if (state.type !== "state" || isHost) return;
+      applyingRemote = true;
+      if (Number.isFinite(state.position) && Math.abs(video.currentTime - state.position) > 1.25) video.currentTime = state.position;
+      try {
+        if (state.is_playing && video.paused) await video.play();
+        if (!state.is_playing && !video.paused) video.pause();
+        status.textContent = `Synced to ${state.updated_by || "host"}`;
+      } catch (_) {
+        status.textContent = "Press play to allow synchronized playback";
+      } finally {
+        applyingRemote = false;
+      }
+    });
+    ["play", "pause", "seeked"].forEach((name) => video.addEventListener(name, sendState));
+    video.addEventListener("timeupdate", () => {
+      if (Date.now() - lastSentAt < 1000) return;
+      lastSentAt = Date.now();
+      sendState();
+    });
+    window.addEventListener("beforeunload", () => socket.close());
+  })();
+</script>
+{% endblock %}

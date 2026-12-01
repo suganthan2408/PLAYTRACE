@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Overview · PlayTrace Admin{% endblock %}
+{% block main_class %}admin-dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-welcome" aria-labelledby="dashboard-title">
+  <div>
+    <p class="dashboard-kicker"><span aria-hidden="true"></span> PLAYTRACE <span class="dashboard-kicker-divider">/</span> PLATFORM OVERVIEW</p>
+    <h1 id="dashboard-title">Good afternoon, {{ user.first_name|default:user.username }}</h1>
+    <p class="dashboard-welcome-subtitle">Control center · A clear view of your platform at a glance.</p>
+  </div>
+  <a class="btn dashboard-primary-action" href="{% url 'playtrace_admin:game_create' %}"><span aria-hidden="true">+</span> Add a game</a>
+</section>
+
+<section class="dashboard-metrics" aria-label="Platform overview">
+  <a class="dashboard-metric metric-violet" href="{% url 'playtrace_admin:user_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Registered accounts</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 20v-1.7a3.3 3.3 0 0 0-3.3-3.3H7.3A3.3 3.3 0 0 0 4 18.3V20"/><circle cx="10" cy="8" r="3.5"/><path d="M17 11a3.5 3.5 0 0 0 0-6.8M20 20v-1.7a3.3 3.3 0 0 0-2.5-3.2"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ user_count }}</span>
+    <span class="dashboard-metric-hint">Registered accounts <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="dashboard-metric metric-teal" href="{% url 'playtrace_admin:game_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Published games</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 8h9a4 4 0 0 1 3.8 5.2l-.9 3a2.3 2.3 0 0 1-3.8 1l-2-1.7h-3.2l-2 1.7a2.3 2.3 0 0 1-3.8-1l-.9-3A4 4 0 0 1 7.5 8Z"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ published_game_count }}</span>
+    <span class="dashboard-metric-hint">Manage your catalog <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="dashboard-metric metric-amber" href="{% url 'playtrace_admin:bug_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Open reports</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3z"/><path d="M12 9v4.5M12 17h.01"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ open_bug_count }}</span>
+    <span class="dashboard-metric-hint">Review incoming reports <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="dashboard-metric metric-rose" href="{% url 'playtrace_admin:bug_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Critical bugs</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3z"/><path d="M12 9v4.5M12 17h.01"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ critical_bug_count }}</span>
+    <span class="dashboard-metric-hint">Highest priority <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="dashboard-metric metric-blue" href="{% url 'playtrace_admin:build_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Builds</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4z"/><path d="m8 9 2.5 3L8 15M13 15h3"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ build_count }}</span>
+    <span class="dashboard-metric-hint">Review builds &amp; QA <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="dashboard-metric metric-cyan" href="{% url 'playtrace_admin:release_list' %}">
+    <span class="dashboard-metric-top"><span class="dashboard-metric-label">Releases</span><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8 8h8M8 11.5h8M8 15h5"/></svg></span></span>
+    <span class="dashboard-metric-value">{{ release_count }}</span>
+    <span class="dashboard-metric-hint">Manage releases <span aria-hidden="true">↗</span></span>
+  </a>
+</section>
+
+<section class="dashboard-panels">
+  <article class="dashboard-panel dashboard-trend-panel">
+    <div class="dashboard-panel-heading">
+      <div><p class="dashboard-panel-kicker">PLATFORM ACTIVITY</p><h2>Engagement overview</h2><p class="dashboard-panel-subtitle">A visual preview of the analytics workspace</p></div>
+      <span class="dashboard-illustrative-tag">ILLUSTRATIVE</span>
+    </div>
+    <div class="dashboard-chart-summary"><strong>{{ user_count }}</strong><span>registered accounts</span></div>
+    <div class="dashboard-chart-wrap">
+      <div class="dashboard-chart-y" aria-hidden="true"><span>High</span><span>Medium</span><span>Low</span></div>
+      <svg class="dashboard-chart" viewBox="0 0 700 150" role="img" aria-label="Decorative chart preview; no analytics time series is connected">
+        <defs><linearGradient id="dashboardChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4dd8d0" stop-opacity=".24"/><stop offset="1" stop-color="#4dd8d0" stop-opacity="0"/></linearGradient></defs>
+        <path class="dashboard-chart-grid" d="M0 10H700M0 70H700M0 130H700"/>
+        <path class="dashboard-chart-area" d="M0 118 C45 112 56 85 105 93 S168 109 211 72 S280 64 321 79 S386 91 431 50 S500 44 543 60 S612 66 650 31 S680 22 700 15 V130H0Z"/>
+        <path class="dashboard-chart-line" d="M0 118 C45 112 56 85 105 93 S168 109 211 72 S280 64 321 79 S386 91 431 50 S500 44 543 60 S612 66 650 31 S680 22 700 15"/>
+        <circle class="dashboard-chart-point" cx="700" cy="15" r="5"/>
+      </svg>
+      <div class="dashboard-chart-x" aria-hidden="true"><span>Start</span><span>Activity trend preview</span><span>Now</span></div>
+    </div>
+    <p class="dashboard-chart-disclaimer">Illustrative only · analytics time-series data is not currently connected.</p>
+  </article>
+
+  <article class="dashboard-panel dashboard-attention-panel">
+    <div class="dashboard-panel-heading">
+      <div><p class="dashboard-panel-kicker">ADMIN WORKSPACE</p><h2>Quick access</h2><p class="dashboard-panel-subtitle">Existing, connected admin areas</p></div>
+      <span class="dashboard-panel-mark" aria-hidden="true">↗</span>
+    </div>
+    <div class="dashboard-quick-links">
+      <a href="{% url 'playtrace_admin:game_list' %}"><span class="quick-link-icon quick-teal" aria-hidden="true">G</span><span><strong>Game management</strong><small>Catalog and publishing</small></span><span class="quick-link-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'playtrace_admin:user_list' %}"><span class="quick-link-icon quick-violet" aria-hidden="true">U</span><span><strong>User management</strong><small>{{ user_count }} registered accounts</small></span><span class="quick-link-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'playtrace_admin:bug_list' %}"><span class="quick-link-icon quick-amber" aria-hidden="true">!</span><span><strong>Bug triage</strong><small>{{ open_bug_count }} open reports · {{ critical_bug_count }} critical</small></span><span class="quick-link-arrow" aria-hidden="true">→</span></a>
+      <a href="{% url 'playtrace_admin:build_list' %}"><span class="quick-link-icon quick-blue" aria-hidden="true">QA</span><span><strong>Builds &amp; QA</strong><small>{{ build_count }} submitted builds</small></span><span class="quick-link-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </article>
+</section>
+
+<section class="dashboard-workspace" aria-labelledby="workspace-title">
+  <div class="dashboard-workspace-heading">
+    <div><p class="dashboard-panel-kicker">PLAYTRACE CONTROL PANEL</p><h2 id="workspace-title">Workspace</h2></div>
+    <span>Sections with existing routes are linked</span>
+  </div>
+  <div class="dashboard-workspace-grid">
+    <a class="workspace-tile" href="{% url 'playtrace_admin:developer_list' %}"><span class="workspace-tile-icon">DM</span><span><strong>Developer management</strong><small>Manage developer accounts</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <a class="workspace-tile" href="{% url 'playtrace_admin:payment_transactions' %}"><span class="workspace-tile-icon tile-blue">₹</span><span><strong>Payments</strong><small>Review transactions</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <a class="workspace-tile" href="{% url 'playtrace_admin:release_list' %}"><span class="workspace-tile-icon tile-violet">RL</span><span><strong>Releases</strong><small>Manage releases and notes</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <a class="workspace-tile" href="{% url 'playtrace_admin:creator_channels' %}"><span class="workspace-tile-icon tile-cyan">CC</span><span><strong>Creator channels</strong><small>{{ creator_channel_count }} channels</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <a class="workspace-tile" href="{% url 'playtrace_admin:community_moderation' %}"><span class="workspace-tile-icon tile-amber">M</span><span><strong>Moderation</strong><small>Review community reports</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <a class="workspace-tile" href="{% url 'playtrace_admin:audit_log' %}"><span class="workspace-tile-icon tile-rose">AL</span><span><strong>Audit logs</strong><small>View administrative activity</small></span><span class="workspace-arrow" aria-hidden="true">↗</span></a>
+    <div class="workspace-tile workspace-tile-disabled" aria-disabled="true"><span class="workspace-tile-icon tile-muted">AN</span><span><strong>Announcements</strong><small>Not available in current admin routes</small></span><span class="workspace-coming">NOT CONNECTED</span></div>
+    <div class="workspace-tile workspace-tile-disabled" aria-disabled="true"><span class="workspace-tile-icon tile-muted">Σ</span><span><strong>Analytics</strong><small>No analytics data source configured</small></span><span class="workspace-coming">NOT CONNECTED</span></div>
+    <div class="workspace-tile workspace-tile-disabled" aria-disabled="true"><span class="workspace-tile-icon tile-muted">⚙</span><span><strong>Settings</strong><small>Not available in current admin routes</small></span><span class="workspace-coming">NOT CONNECTED</span></div>
+  </div>
+</section>
+{% endblock %}

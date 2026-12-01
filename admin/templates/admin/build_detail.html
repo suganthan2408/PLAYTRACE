@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Build {{ build.version }} · QA Review · PlayTrace Admin{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'playtrace_admin:build_list' %}" class="btn btn-sm btn-outline-secondary">← Build submissions</a>
+</div>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">Build v{{ build.version }}</h1>
+    <p class="text-muted mb-0">
+      {{ build.game.title }} ·
+      Submitted by <strong>{{ build.submitter|default:"Deleted account" }}</strong> ·
+      {{ build.submitted_at|date:"M j, Y H:i" }}
+    </p>
+  </div>
+  <span class="badge
+    {% if build.status == 'APPROVED' %}text-bg-success
+    {% elif build.status == 'REJECTED' %}text-bg-danger
+    {% else %}text-bg-warning{% endif %} fs-6">{{ build.get_status_display }}</span>
+</div>
+
+<div class="row g-3">
+  <!-- Build info -->
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Build details</h2>
+        <dl class="row small mb-0">
+          <dt class="col-4">Game</dt>
+          <dd class="col-8">{{ build.game.title }}</dd>
+          <dt class="col-4">Version</dt>
+          <dd class="col-8">{{ build.version }}</dd>
+          <dt class="col-4">Submitter</dt>
+          <dd class="col-8">{{ build.submitter|default:"Deleted account" }}</dd>
+          <dt class="col-4">Linked bug</dt>
+          <dd class="col-8">
+            {% if build.bug %}
+              <a href="{% url 'playtrace_admin:bug_detail' build.bug.pk %}">{{ build.bug.reference }} — {{ build.bug.title }}</a>
+            {% else %}Standalone build{% endif %}
+          </dd>
+          <dt class="col-4">Artifact</dt>
+          <dd class="col-8">
+            {% if build.artifact %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'playtrace_admin:protected_upload' kind='build' object_id=build.pk %}">Download artifact</a>
+            {% else %}<span class="text-muted">No file attached</span>{% endif %}
+          </dd>
+        </dl>
+        {% if build.fix_submission %}
+          <hr>
+          <h3 class="h6">Fix submission details</h3>
+          <p>{{ build.fix_submission.fix_details|linebreaksbr }}</p>
+          {% if build.fix_submission.commit_reference %}
+            <p><a href="{{ build.fix_submission.commit_reference }}" target="_blank" rel="noopener noreferrer">View commit / PR ↗</a></p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Review history -->
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Review history</h2>
+        {% for review in build.reviews.all %}
+          <div class="border-bottom pb-3 mb-3">
+            <div class="d-flex justify-content-between">
+              <span class="badge {% if review.decision == 'PASS' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                {{ review.get_decision_display }}
+              </span>
+              <small class="text-muted">
+                {{ review.reviewer|default:"Deleted account" }} · {{ review.reviewed_at|date:"M j, Y H:i" }}
+              </small>
+            </div>
+            {% if review.feedback %}
+              <p class="mt-2 mb-0">{{ review.feedback|linebreaksbr }}</p>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No QA reviews have been recorded for this build.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- QA decision -->
+  <div class="col-lg-6">
+    <div class="card border-primary">
+      <div class="card-body">
+        <h2 class="h5">Record QA decision</h2>
+        {% if build.status == "SUBMITTED" %}
+          {% if build.submitter_id == request.user.pk %}
+            <div class="alert alert-warning mb-0">
+              You submitted this build. A different reviewer must record the QA decision.
+            </div>
+          {% else %}
+            <p class="small text-muted">
+              Select <strong>Pass</strong> to approve this build for inclusion in a release,
+              or <strong>Fail</strong> to return it to the developer with feedback.
+              Feedback is required on failure.
+            </p>
+            <form method="post">
+              {% csrf_token %}
+              {% for field in form %}
+                <div class="mb-3">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                </div>
+              {% endfor %}
+              <button class="btn btn-success w-100">Record QA decision</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <div class="alert
+            {% if build.status == 'APPROVED' %}alert-success{% else %}alert-danger{% endif %} mb-3">
+            <strong>{{ build.get_status_display }}</strong>
+            {% if build.reviewed_by %} by {{ build.reviewed_by }}{% endif %}
+            {% if build.reviewed_at %} on {{ build.reviewed_at|date:"M j, Y H:i" }}{% endif %}
+          </div>
+          {% if build.reviewer_feedback %}
+            <p>{{ build.reviewer_feedback|linebreaksbr }}</p>
+          {% endif %}
+          {% if build.status == "APPROVED" %}
+            <p class="small text-muted">This build can now be added to a release. Go to <a href="{% url 'playtrace_admin:release_list' %}">Releases</a> to create or manage a draft.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

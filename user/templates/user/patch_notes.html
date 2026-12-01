@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Patch notes · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container"><div class="store-section-heading mt-0"><div><div class="eyebrow">RELEASE NOTES</div><h1 class="h2 mt-2">Game updates</h1><p>Published changes for the games in the PlayTrace catalog.</p></div></div>
+{% for note in patch_notes %}<article class="card mb-3"><div class="row g-0 align-items-stretch">{% if note.release.game.cover %}<div class="col-md-3"><img class="game-cover h-100" loading="lazy" src="{% url 'playtrace_admin:protected_upload' kind='cover' object_id=note.release.game.pk %}" alt="Artwork for {{ note.release.game.title }}"></div>{% endif %}<div class="{% if note.release.game.cover %}col-md-9{% else %}col-12{% endif %}"><div class="card-body p-4"><div class="game-meta">{{ note.release.game.title }} · Version {{ note.release.version }} · {{ note.published_at|date:"M j, Y" }}</div><h2 class="h4 mt-2">{{ note.title }}</h2><p class="mb-0">{{ note.content|linebreaksbr }}</p></div></div></div></article>
+{% empty %}<div class="empty-state"><h2 class="h5">No published updates yet</h2><p class="mb-0">Patch notes will be listed here when an administrator publishes a verified release.</p></div>{% endfor %}
+</div>
+{% endblock %}

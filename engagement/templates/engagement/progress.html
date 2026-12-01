@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Progress · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <section class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h1 class="h3">Player progress</h1>
+      <p class="display-5 mb-1">Level {{ level }}</p>
+      <p class="text-muted mb-0">{{ total_xp }} XP earned from verified activity</p>
+    </div></div>
+    <div id="achievements" class="card border-0 shadow-sm mt-4"><div class="card-header"><h2 class="h5 mb-0">Achievements</h2></div>
+      <ul class="list-group list-group-flush">
+        {% for unlocked in achievements %}<li class="list-group-item"><strong>{{ unlocked.achievement.name }}</strong><div class="small text-muted">{{ unlocked.achievement.description }} · {{ unlocked.unlocked_at }}</div></li>
+        {% empty %}<li class="list-group-item"><div class="empty-state empty-state--compact"><h3 class="h6">No achievements unlocked yet</h3><p class="mb-0">Achievements appear here as you complete verified activities.</p></div></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  <section class="col-lg-8">
+    <div class="card border-0 shadow-sm mb-4"><div class="card-header"><h2 class="h5 mb-0">Daily and weekly quests</h2></div>
+      <div class="list-group list-group-flush">
+        {% for row in quests %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between gap-3"><strong>{{ row.quest.name }}</strong><span class="badge text-bg-primary">{{ row.quest.get_cadence_display }}</span></div>
+            <div class="small text-muted">{{ row.quest.description }}</div>
+            <div class="progress mt-2" role="progressbar" aria-label="{{ row.quest.name }}" aria-valuenow="{{ row.progress.progress|default:0 }}" aria-valuemin="0" aria-valuemax="{{ row.quest.target_count }}">
+              <div class="progress-bar" style="width:{% if row.progress %}{% widthratio row.progress.progress row.quest.target_count 100 %}{% else %}0{% endif %}%">{{ row.progress.progress|default:0 }}/{{ row.quest.target_count }}</div>
+            </div>
+            <small class="text-muted">Reward: {{ row.quest.reward_points }} XP</small>
+          </div>
+        {% empty %}<div class="empty-state empty-state--compact"><h3 class="h6">No active quests</h3><p class="mb-0">New daily or weekly quests will appear here when available.</p></div>{% endfor %}
+      </div>
+    </div>
+    <div class="card border-0 shadow-sm"><div class="card-header"><h2 class="h5 mb-0">Recent XP activity</h2></div>
+      <ul class="list-group list-group-flush">
+        {% for event in events %}<li class="list-group-item d-flex justify-content-between"><span>{{ event.get_activity_type_display|default:event.activity_type }} <small class="text-muted">{{ event.created_at }}</small></span><strong>+{{ event.points }} XP</strong></li>
+        {% empty %}<li class="list-group-item"><div class="empty-state empty-state--compact"><h3 class="h6">No XP activity yet</h3><p class="mb-0">Verified bug fixes and approved contributions are recorded here.</p></div></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+</div>
+{% endblock %}

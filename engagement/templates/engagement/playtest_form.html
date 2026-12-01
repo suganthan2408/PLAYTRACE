@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Create playtest · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h2">Create a playtest campaign</h1>
+  <p class="text-muted">Only QA-approved builds with an uploaded artifact can be offered. Downloads are served only to approved testers and the game team.</p>
+  <form method="post" class="card border-0 shadow-sm"><div class="card-body">
+    {% csrf_token %}{{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Create campaign</button>
+    <a class="btn btn-outline-secondary" href="{% url 'engagement:playtests' %}">Cancel</a>
+  </div></form>
+</div></div>
+{% endblock %}

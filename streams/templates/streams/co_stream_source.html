@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Private co-stream source · PlayTrace{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width:760px">
+  <div class="eyebrow">PRIVATE SOURCE</div>
+  <h1 class="h3">Co-stream ingest settings</h1>
+  <p class="text-muted">Session: {{ source.invitation.session.title }}</p>
+  {% if streaming_error %}
+    <div class="alert alert-warning" role="alert">{{ streaming_error }}</div>
+  {% elif ingest_url %}
+    <div class="alert alert-warning" role="alert">
+      <strong>Keep these credentials private.</strong> They are scoped to this source only.
+      <code class="d-block text-break mt-2">{{ ingest_url }}</code>
+    </div>
+    <p class="small text-muted">The source is not published directly. The configured compositor must combine it into the session output.</p>
+  {% else %}
+    <div class="alert alert-warning" role="alert">Source credentials are unavailable.</div>
+  {% endif %}
+</div>
+{% endblock %}

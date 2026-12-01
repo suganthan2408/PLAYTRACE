@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}AI companion · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <h1 class="h2">AI companion</h1>
+    <p class="text-muted">Ask a game-specific question, summarize an authorized bug, compare duplicate reports, or condense published patch notes.</p>
+    <div class="alert alert-info small">AI is disabled until an administrator configures a provider. When enabled, only the content in the submitted task is sent; prompts and issue contents are not stored in PlayTrace. Do not include passwords, personal information, or secrets.</div>
+  </div>
+  <div class="col-lg-8">
+    {% if error %}<div class="alert alert-warning" role="alert">{{ error }}</div>{% endif %}
+    {% if result %}<section class="card border-0 shadow-sm mb-4"><div class="card-header"><h2 class="h5 mb-0">AI response</h2></div><div class="card-body">{{ result|linebreaksbr }}</div></section>{% endif %}
+    <section class="card border-0 shadow-sm mb-3"><div class="card-header"><h2 class="h5 mb-0">Ask about a game</h2></div><form method="post" class="card-body">
+      {% csrf_token %}<input type="hidden" name="task" value="assistant">
+      <label class="form-label" for="assistant-game">Game</label><select id="assistant-game" name="game_slug" class="form-select mb-2">{% for game in games %}<option value="{{ game.slug }}">{{ game.title }}</option>{% endfor %}</select>
+      <label class="form-label" for="assistant-prompt">Question</label><textarea id="assistant-prompt" name="prompt" maxlength="2000" required rows="3" class="form-control mb-2"></textarea>
+      <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="ai_consent" value="yes" required> I consent to sending this prompt and public game details to the configured AI provider.</label>
+      <button class="btn btn-primary">Ask assistant</button>
+    </form></section>
+    <section class="card border-0 shadow-sm mb-3"><div class="card-header"><h2 class="h5 mb-0">Summarize an issue I can access</h2></div><form method="post" class="card-body">
+      {% csrf_token %}<input type="hidden" name="task" value="summarize_bug">
+      <label class="form-label" for="bug-id">Bug report</label><select id="bug-id" name="bug_id" class="form-select mb-2">{% for bug in bugs %}<option value="{{ bug.pk }}">{{ bug.game.title }} · {{ bug.reference }} · {{ bug.title }}</option>{% endfor %}</select>
+      <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="ai_consent" value="yes" required> I consent to sending this issue's technical details to the configured AI provider.</label>
+      <button class="btn btn-outline-primary" {% if not bugs %}disabled{% endif %}>Summarize issue</button>
+    </form></section>
+    {% if user.role == "ADMIN" or user.role == "DEVELOPER" %}
+      <section class="card border-0 shadow-sm mb-3"><div class="card-header"><h2 class="h5 mb-0">Suggest possible duplicate reports</h2></div><form method="post" class="card-body">
+        {% csrf_token %}<input type="hidden" name="task" value="duplicates">
+        <label class="form-label" for="duplicate-game">Managed game</label><select id="duplicate-game" name="game_slug" class="form-select mb-2">{% for game in games %}<option value="{{ game.slug }}">{{ game.title }}</option>{% endfor %}</select>
+        <input name="title" maxlength="160" required class="form-control mb-2" placeholder="New report title">
+        <textarea name="description" maxlength="1200" required rows="3" class="form-control mb-2" placeholder="New report description"></textarea>
+        <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="ai_consent" value="yes" required> I consent to sending the new report and existing issue references, titles, and statuses to the provider.</label>
+        <button class="btn btn-outline-primary">Find possible duplicates</button>
+      </form></section>
+    {% endif %}
+    <section class="card border-0 shadow-sm"><div class="card-header"><h2 class="h5 mb-0">Summarize published patch notes</h2></div><form method="post" class="card-body">
+      {% csrf_token %}<input type="hidden" name="task" value="patch_notes">
+      <label class="form-label" for="patch-game">Game</label><select id="patch-game" name="game_slug" class="form-select mb-2">{% for game in games %}<option value="{{ game.slug }}">{{ game.title }}</option>{% endfor %}</select>
+      <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="ai_consent" value="yes" required> I consent to sending this game's published patch notes to the configured AI provider.</label>
+      <button class="btn btn-outline-primary">Summarize updates</button>
+    </form></section>
+  </div>
+</div>
+{% endblock %}

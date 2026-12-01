@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Moderation · {{ server.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1 class="h3 mb-1">Moderation</h1><p class="text-muted mb-0">{{ server.name }}</p></div>
+    <a class="btn btn-outline-secondary" href="{% url 'community:server' server.slug %}">Back to server</a>
+  </div>
+  <section class="card border-0 shadow-sm mb-4">
+    <div class="card-header"><h2 class="h5 mb-0">Member reports</h2></div>
+    <div class="list-group list-group-flush">
+      {% for report in reports %}
+        <article class="list-group-item">
+          <div class="d-flex justify-content-between gap-3">
+            <div>
+              <strong>{{ report.get_reason_display }}</strong>
+              <span class="badge text-bg-secondary">{{ report.get_status_display }}</span>
+              <div class="small text-muted">Reported by {{ report.reporter.username }} · {{ report.created_at }}</div>
+              {% if report.message %}
+                <p class="my-2">“{{ report.message.body }}” — {{ report.message.author.username }} in #{{ report.message.channel.name }}</p>
+              {% endif %}
+              {% if report.details %}<p class="mb-2">{{ report.details }}</p>{% endif %}
+            </div>
+          </div>
+          <form method="post" action="{% url 'community:update_report' server.slug report.pk %}" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-sm-3"><label class="form-label" for="status-{{ report.pk }}">Status</label><select id="status-{{ report.pk }}" name="status" class="form-select">{% for value,label in statuses %}<option value="{{ value }}" {% if report.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="col-sm"><label class="form-label" for="note-{{ report.pk }}">Moderator note</label><input id="note-{{ report.pk }}" name="reviewer_note" value="{{ report.reviewer_note }}" maxlength="500" class="form-control"></div>
+            <div class="col-sm-auto"><button class="btn btn-primary" type="submit">Save review</button></div>
+          </form>
+        </article>
+      {% empty %}
+        <div class="list-group-item"><div class="empty-state empty-state--compact"><h3 class="h6">No member reports to review</h3><p class="mb-0">Reports submitted for this server will appear here.</p></div></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card border-0 shadow-sm">
+    <div class="card-header"><h2 class="h5 mb-0">Member actions</h2></div>
+    <div class="list-group list-group-flush">
+      {% for member in server.memberships.all %}
+        {% if member.user_id != server.owner_id %}
+          <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span>{{ member.user.username }}{% if member.is_banned %}<span class="badge text-bg-danger ms-2">Banned</span>{% elif member.timeout_until %}<span class="badge text-bg-warning ms-2">Timeout until {{ member.timeout_until }}</span>{% endif %}</span>
+            <form method="post" action="{% url 'community:moderate_member' server.slug member.user_id %}" class="d-flex flex-wrap gap-2 align-items-center">
+              {% csrf_token %}
+              <select name="action" class="form-select form-select-sm" aria-label="Action for {{ member.user.username }}">
+                {% if member.is_banned %}<option value="UNBAN">Unban</option>{% else %}<option value="TIMEOUT">Timeout</option><option value="BAN">Ban</option>{% endif %}
+              </select>
+              <input name="minutes" type="number" min="1" max="10080" value="60" class="form-control form-control-sm" style="width: 100px" aria-label="Timeout duration in minutes">
+              <input name="reason" maxlength="200" placeholder="Reason" class="form-control form-control-sm" style="width: 180px">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Apply</button>
+            </form>
+          </div>
+        {% endif %}
+      {% empty %}
+        <div class="list-group-item"><div class="empty-state empty-state--compact"><h3 class="h6">No other members to moderate</h3><p class="mb-0">The server owner is not listed as a member action target.</p></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

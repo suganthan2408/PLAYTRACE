@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}#{{ channel.name }} · {{ server.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div class="small text-uppercase text-muted">{{ server.name }}</div>
+            <strong>{{ channel.name }}</strong>
+          </div>
+          {% if user == server.owner or can_manage_members %}<div class="d-flex gap-1">{% if user == server.owner %}<a class="btn btn-sm btn-outline-light" href="{% url 'community:server_edit' server.slug %}" title="Server settings">Settings</a>{% endif %}{% if can_manage_members %}<a class="btn btn-sm btn-outline-light" href="{% url 'community:server_invites' server.slug %}" title="Manage invites">Invites</a><a class="btn btn-sm btn-outline-light" href="{% url 'community:server_roles' server.slug %}">Roles</a>{% endif %}{% if can_moderate or user == server.owner %}<a class="btn btn-sm btn-outline-light" href="{% url 'community:moderation_queue' server.slug %}">Moderation</a>{% endif %}{% if user == server.owner or membership.role.can_view_audit_log %}<a class="btn btn-sm btn-outline-light" href="{% url 'community:audit_log' server.slug %}">Audit</a>{% endif %}</div>{% endif %}
+        </div>
+        {% if can_manage_channels %}<a class="btn btn-sm btn-primary w-100 mb-3" href="{% url 'community:channel_create' server.slug %}">Create channel</a>{% endif %}
+        <ul class="list-unstyled mb-0">
+          {% for item in channels %}
+            <li class="mb-2">
+              <a class="btn btn-sm w-100 text-start {% if item.pk == channel.pk %}btn-primary{% else %}btn-outline-light{% endif %}" href="{% url 'community:channel' server.slug item.pk %}">
+                # {{ item.name }}
+              </a>
+              {% if can_manage_channels %}<div class="d-flex justify-content-end gap-2 mt-1"><a class="small text-muted" href="{% url 'community:channel_edit' server.slug item.pk %}">Edit</a><a class="small text-muted" href="{% url 'community:channel_permissions' server.slug item.pk %}">Permissions</a><form method="post" action="{% url 'community:channel_delete' server.slug item.pk %}" onsubmit="return confirm('Delete this channel and its message history?');">{% csrf_token %}<button class="btn btn-link btn-sm text-danger p-0">Delete</button></form></div>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-3">
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom border-secondary pb-3">
+          <div>
+            <div class="small text-uppercase text-muted">#{{ channel.name }}</div>
+            <strong>{{ channel.topic|default:"General discussion" }}</strong>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            {% if is_banned %}
+              <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Access restricted</span>
+            {% elif user.is_authenticated %}
+              {% if membership %}
+                {% if user == server.owner %}
+                  <span class="btn btn-sm btn-outline-light disabled" aria-disabled="true">Server owner</span>
+                {% else %}
+                  <form method="post" action="{% url 'community:leave' server.slug %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-light" type="submit">Joined · Leave server</button>
+                  </form>
+                {% endif %}
+              {% else %}
+                <form method="post" action="{% url 'community:join' server.slug %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-primary" type="submit">Join server</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <a class="btn btn-sm btn-primary" href="{% url 'user:login' %}?next={% url 'community:server' server.slug %}">Sign in to join</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-3 mb-3" style="min-height: 320px;">
+          {% for message in messages_page %}
+            <div class="border rounded p-3 bg-body-tertiary">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong>{{ message.author.username }}</strong>
+                <small class="text-muted">{{ message.created_at|date:"M d, Y H:i" }}</small>
+              </div>
+              <div>{{ message.body|linebreaksbr }}</div>
+              <div class="d-flex flex-wrap gap-2 mt-2" aria-label="Message reactions">
+                {% for reaction in message.reaction_options %}
+                  {% if can_react_messages %}
+                    <form method="post" action="{% url 'community:react_message' message.pk %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="emoji" value="{{ reaction.emoji }}">
+                      <button class="btn btn-sm {% if reaction.selected %}btn-primary{% else %}btn-outline-light{% endif %}" type="submit" aria-label="React with {{ reaction.emoji }}" aria-pressed="{{ reaction.selected|yesno:'true,false' }}">{{ reaction.emoji }} <span>{{ reaction.count }}</span></button>
+                    </form>
+                  {% elif reaction.count %}
+                    <span class="badge text-bg-secondary">{{ reaction.emoji }} {{ reaction.count }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% if user.is_authenticated and message.author_id != user.id %}
+                <form method="post" action="{% url 'community:report_message' message.pk %}" class="mt-2 d-flex gap-2 align-items-center">
+                  {% csrf_token %}
+                  <select name="reason" class="form-select form-select-sm" aria-label="Report reason">
+                    <option value="SPAM">Spam</option><option value="HARASSMENT">Harassment</option>
+                    <option value="INAPPROPRIATE">Inappropriate</option><option value="OTHER">Other</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline-warning" type="submit">Report</button>
+                </form>
+              {% endif %}
+              {% if message.author_id == user.id or can_moderate %}
+                <form method="post" action="{% url 'community:delete_message' message.pk %}" class="mt-2">
+                  {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete message</button>
+                </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="text-muted text-center py-4">No messages yet. Start the conversation.</div>
+          {% endfor %}
+        </div>
+
+        {% if can_send_messages %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-2">
+              <textarea name="body" rows="3" class="form-control" placeholder="Message #{{ channel.name }}"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        {% elif membership %}
+          <div class="alert alert-secondary mb-0">Your role has read-only access to this channel.</div>
+        {% else %}
+          <div class="alert alert-warning mb-0">Join this server to send messages.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-3">
+        <div class="small text-uppercase text-muted mb-3">Members</div>
+        <ul class="list-unstyled mb-0">
+          {% for member in members %}
+            <li class="py-2 border-bottom border-secondary">
+              <div class="d-flex justify-content-between align-items-center">
+                <span>{{ member.user.username }}</span>
+                {% if member.role %}<small class="text-muted">{{ member.role.name }}</small>{% endif %}
+              </div>
+            </li>
+          {% empty %}
+            <li class="text-muted">No members yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

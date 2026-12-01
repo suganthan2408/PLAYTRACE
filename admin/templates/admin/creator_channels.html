@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Creator channels · PlayTrace admin{% endblock %}
+{% block content %}
+<h1 class="h2 mb-3">Creator channel management</h1>
+<p class="text-muted">Review creator channels and suspend or restore access. Suspending a channel hides its public content and ends its PlayTrace sessions.</p>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Channel</th><th>Owner</th><th>Streams</th><th>Status</th><th>Moderation</th></tr></thead>
+  <tbody>
+    {% for channel in channels %}
+      <tr>
+        <td>{% if channel.is_active %}<a href="{% url 'streams:creator_channel' channel.slug %}">{{ channel.name }}</a>{% else %}{{ channel.name }}{% endif %}</td>
+        <td>{{ channel.user.username }}</td>
+        <td>{{ channel.stream_count }}</td>
+        <td>{% if channel.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Suspended</span>{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'playtrace_admin:creator_channel_status' channel.pk %}" class="d-flex flex-column flex-lg-row gap-2">
+            {% csrf_token %}
+            <label class="visually-hidden" for="reason-{{ channel.pk }}">Reason</label>
+            <input id="reason-{{ channel.pk }}" name="reason" maxlength="400" required class="form-control form-control-sm" placeholder="Reason for action">
+            {% if channel.is_active %}
+              <button class="btn btn-sm btn-outline-danger text-nowrap" name="action" value="suspend" type="submit">Suspend</button>
+            {% else %}
+              <button class="btn btn-sm btn-outline-success text-nowrap" name="action" value="reactivate" type="submit">Reactivate</button>
+              <button class="btn btn-sm btn-outline-warning text-nowrap" name="action" value="suspend" type="submit">Retry cleanup</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="5"><div class="empty-state"><h2 class="h5">No creator channels to review</h2><p>Creator channels will appear here when users create them.</p></div></td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

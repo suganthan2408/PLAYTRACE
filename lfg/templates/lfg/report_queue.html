@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}LFG reports · PlayTrace{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><div class="eyebrow">MODERATION</div><h1 class="h3 mb-0">Teammate listing reports</h1></div>
+  <a class="btn btn-outline-light" href="{% url 'lfg:discover' %}">Back to listings</a>
+</div>
+<form method="get" class="mb-3">
+  <label class="form-label" for="report-status">Status</label>
+  <div class="d-flex gap-2"><select class="form-select" id="report-status" name="status">
+    {% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select><button class="btn btn-outline-light" type="submit">Filter</button></div>
+</form>
+<div class="list-group">
+  {% for report in reports %}
+    <article class="list-group-item bg-transparent text-reset border-secondary">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+          <h2 class="h5"><a class="text-reset" href="{% url 'lfg:detail' report.listing_id %}">{{ report.listing.title }}</a></h2>
+          <p class="mb-1">{{ report.get_reason_display }} · reported by {{ report.reporter.username }}</p>
+          <p class="small text-muted mb-1">Listing owner: {{ report.listing.creator.username }} · {{ report.created_at|date:"Y-m-d H:i" }} UTC</p>
+          {% if report.details %}<p class="mb-1">{{ report.details }}</p>{% endif %}
+          {% if report.review_note %}<p class="small text-muted mb-0">Review note: {{ report.review_note }}</p>{% endif %}
+        </div>
+        {% if report.status == "PENDING" %}
+          <form method="post" action="{% url 'lfg:review_report' report.pk %}" class="d-flex flex-column gap-2">
+            {% csrf_token %}<textarea class="form-control" name="review_note" rows="2" maxlength="500" placeholder="Optional moderator note"></textarea>
+            <button class="btn btn-sm btn-danger" name="status" value="ACTION_TAKEN" type="submit">Take action</button>
+            <button class="btn btn-sm btn-outline-light" name="status" value="DISMISSED" type="submit">Dismiss</button>
+          </form>
+        {% else %}<span class="badge text-bg-secondary align-self-start">{{ report.get_status_display }}</span>{% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <div class="list-group-item bg-transparent text-reset border-secondary"><div class="empty-state empty-state--compact"><h2 class="h6">No reports for this status</h2><p class="mb-0">Reports will appear here when players flag a teammate listing.</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title">
+  <title id="title">Neon Drift original cover art</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#130d3a"/>
+      <stop offset="1" stop-color="#f33c91"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#27245c"/>
+      <stop offset="1" stop-color="#090d24"/>
+    </linearGradient>
+    <linearGradient id="car" x2="1" y2="1">
+      <stop stop-color="#fff28a"/>
+      <stop offset="1" stop-color="#ff4f91"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="880" cy="210" r="118" fill="#ffb05c" opacity=".92"/>
+  <path d="M0 365 165 260l125 85 155-150 155 160 148-95 145 93 147-125 160 132v125H0Z" fill="#22234f"/>
+  <path d="M0 410h1200v265H0Z" fill="url(#road)"/>
+  <path d="M560 400 460 675h18l150-275Zm100 0 62 275h18l-46-275Z" fill="#fb56ba" opacity=".85"/>
+  <path d="M584 490h33l-7 54h-31Zm-35 106h59l-11 78h-75Z" fill="#9cfaff" opacity=".9"/>
+  <path d="m388 442 68-43h229l99 47-34 95H401Z" fill="url(#car)" stroke="#ffe0ff" stroke-width="8"/>
+  <path d="m500 410 41-40h126l58 42Z" fill="#282c69"/>
+  <path d="m784 446 51 24-34 87-48-16Z" fill="#9e286b" stroke="#ff9adb" stroke-width="5"/>
+  <path d="m401 541 352 0-19 31H421Z" fill="#101426" opacity=".8"/>
+  <path d="m530 408 36-32h92l48 34Z" fill="#76d9ed" opacity=".72"/>
+  <path d="m531 414 175 0 52 64H491Z" fill="#fff0b0" opacity=".14"/>
+  <path d="m445 472 298 0" stroke="#fff4be" stroke-width="8" opacity=".8"/>
+  <path d="M446 499h299" stroke="#fff1a0" stroke-width="10"/>
+  <path d="m435 552 290 0-112 26H492Z" fill="#fc55c3" opacity=".28"/>
+  <circle cx="475" cy="548" r="25" fill="#101426" stroke="#67f6ff" stroke-width="8"/>
+  <circle cx="710" cy="548" r="25" fill="#101426" stroke="#67f6ff" stroke-width="8"/>
+  <circle cx="475" cy="548" r="9" fill="#b9faff"/>
+  <circle cx="710" cy="548" r="9" fill="#b9faff"/>
+  <path d="m381 454 48-31-13 47-35 21Zm368-20 35 14-15 28-35-9Z" fill="#fff3a4"/>
+  <path d="m289 560 92-21m424 12 128 35M386 581l-96 30m465-38 131 28" stroke="#ff4f91" stroke-width="5" opacity=".65"/>
+  <path d="M0 0h1200v16H0Z" fill="#75f7ff" opacity=".8"/>
+  <text x="66" y="105" fill="#9dfaff" font-family="Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="12">PLAYTRACE ORIGINAL</text>
+  <text x="62" y="600" fill="#fff" font-family="Arial, sans-serif" font-size="75" font-weight="900" letter-spacing="3">NEON DRIFT</text>
+  <text x="68" y="640" fill="#ffb9e8" font-family="Arial, sans-serif" font-size="20" letter-spacing="8">OWN THE NIGHT</text>
+</svg>

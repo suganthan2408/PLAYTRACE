@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{{ server.name }} · Private server{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-5 text-center">
+        <div class="eyebrow">{% if is_banned %}ACCESS RESTRICTED{% else %}PRIVATE SERVER{% endif %}</div>
+        <h1 class="h3 mb-3">{{ server.name }}</h1>
+        <p class="text-muted mb-4">
+          {% if is_banned %}
+            You do not have access to this community. A server owner or moderator can help with access questions.
+          {% else %}
+            This server is private. You need to be a member to view channels and participate in the community.
+          {% endif %}
+        </p>
+        {% if is_banned %}
+          <a class="btn btn-outline-light" href="{% url 'community:discover' %}">Browse communities</a>
+        {% elif user.is_authenticated %}
+          <p class="small text-muted mb-0">Private servers are invite-only. Ask the organizer or a member for a valid invite.</p>
+        {% else %}
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a class="btn btn-primary" href="{% url 'user:login' %}?next={% url 'community:server' server.slug %}">Sign in</a>
+            <a class="btn btn-outline-light" href="{% url 'community:discover' %}">Browse servers</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

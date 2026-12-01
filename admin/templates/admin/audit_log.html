@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Audit log · PlayTrace Admin{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <a href="{% url 'playtrace_admin:dashboard' %}" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
+  <h1 class="h4 mb-0">Audit log</h1>
+</div>
+
+<form method="get" class="card mb-4">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label" for="audit-search">Search</label>
+        <input id="audit-search" class="form-control" name="q" value="{{ search }}" placeholder="Search action, details, or username">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="audit-action">Action type</label>
+        <select id="audit-action" class="form-select" name="action">
+          <option value="">All actions</option>
+          {% for action in actions %}
+            <option value="{{ action }}" {% if action_filter == action %}selected{% endif %}>{{ action }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-primary">Filter</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th scope="col">When</th>
+        <th scope="col">Actor</th>
+        <th scope="col">Action</th>
+        <th scope="col">Target type</th>
+        <th scope="col">Target ID</th>
+        <th scope="col">Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td><small class="text-muted">{{ log.created_at|date:"M j, Y H:i" }}</small></td>
+          <td>
+            {% if log.actor %}
+              <a href="{% url 'playtrace_admin:user_detail' log.actor.pk %}">{{ log.actor.username }}</a>
+              <span class="badge text-bg-secondary ms-1">{{ log.actor.get_role_display }}</span>
+            {% else %}
+              <span class="text-muted">System / deleted</span>
+            {% endif %}
+          </td>
+          <td><code>{{ log.action }}</code></td>
+          <td>{{ log.target_type }}</td>
+          <td>{{ log.target_id }}</td>
+          <td>{{ log.details|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6"><div class="empty-state">{% if search or action_filter %}<h2 class="h5">No audit entries match these filters</h2><p>Try another search or action type.</p><a class="btn btn-outline-primary" href="{% url 'playtrace_admin:audit_log' %}">Clear filters</a>{% else %}<h2 class="h5">No audit activity recorded yet</h2><p>Administrative actions will be recorded here as they occur.</p>{% endif %}</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if logs.has_other_pages %}
+  <nav aria-label="Audit log pages">
+    <ul class="pagination justify-content-center">
+      {% if logs.has_previous %}
+        <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&action={{ action_filter|urlencode }}&page={{ logs.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ logs.number }} of {{ logs.paginator.num_pages }}</span></li>
+      {% if logs.has_next %}
+        <li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&action={{ action_filter|urlencode }}&page={{ logs.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+{% endblock %}

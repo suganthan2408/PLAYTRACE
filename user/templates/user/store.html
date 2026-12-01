@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}PlayTrace Store — Browse games{% endblock %}
+{% block main_class %}storefront{% endblock %}
+{% block content %}
+<div class="store-container store-page">
+  <header class="store-page-header">
+    <span class="eyebrow">The PlayTrace Store</span>
+    <h1>Explore the games</h1>
+    <p>Browse new worlds from independent creators, with free demos and secure Test Mode purchases.</p>
+    {% if games.paginator.count %}<span class="store-page-count">{{ games.paginator.count }} published title{{ games.paginator.count|pluralize }}</span>{% endif %}
+  </header>
+
+  <form method="get" class="store-search mb-4" role="search">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6"><label class="visually-hidden" for="catalog-search">Search games</label><input id="catalog-search" class="form-control" name="q" value="{{ search }}" placeholder="Search titles and descriptions"></div>
+      <div class="col-sm-5 col-md-3"><label class="visually-hidden" for="catalog-genre">Filter by genre</label><select id="catalog-genre" class="form-select" name="genre"><option value="">Every genre</option>{% for value,label in genres %}<option value="{{ value }}" {% if selected_genre == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-sm-5 col-md-2"><label class="visually-hidden" for="catalog-sort">Sort games</label><select id="catalog-sort" class="form-select" name="sort"><option value="newest" {% if selected_sort == "newest" %}selected{% endif %}>Newest</option><option value="title" {% if selected_sort == "title" %}selected{% endif %}>Title A–Z</option><option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>Oldest</option></select></div>
+      <div class="col-sm-2 col-md-1 d-grid"><button class="btn btn-primary">Go</button></div>
+    </div>
+  </form>
+
+  {% if genres %}
+  <nav aria-label="Browse game genres" class="d-flex flex-wrap gap-2 mb-4">
+    <a class="genre-chip {% if not selected_genre %}active{% endif %}" href="{% url 'user:store' %}">All games</a>
+    {% for value,label in genres %}<a class="genre-chip {% if selected_genre == value %}active{% endif %}" href="?genre={{ value|urlencode }}{% if search %}&q={{ search|urlencode }}{% endif %}&sort={{ selected_sort }}">{{ label }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="row g-3">
+    {% for game in games %}
+      <div class="col-sm-6 col-lg-4">
+        <article class="card game-card">
+          {% include "user/game_cover.html" with game=game %}
+          <div class="card-body">
+            <div class="d-flex justify-content-between gap-2 align-items-start"><h2>{{ game.title }}</h2>{% if game.pk in full_owned_ids %}<span class="badge text-bg-success">Owned</span>{% elif game.pk in owned_ids %}<span class="badge text-bg-success">Demo access</span>{% elif game.sales_enabled %}<span class="badge text-bg-primary">₹{{ game.price|floatformat:2 }}</span>{% else %}<span class="badge text-bg-secondary">Free demo</span>{% endif %}</div>
+            <p class="game-meta mb-2">{% if game.genre %}{{ game.get_genre_display }}{% else %}Genre not specified{% endif %}{% if game.version %} · Version {{ game.version }}{% endif %}</p>
+            <p class="card-text">{{ game.description|truncatewords:24 }}</p>
+            <div class="mt-auto d-flex gap-2 pt-2">
+              <a class="btn btn-outline-light flex-fill" href="{% url 'user:game_detail' game.slug %}">View details</a>
+              {% if user.is_authenticated and user.role == "USER" %}
+                {% if game.sales_enabled and game.pk not in full_owned_ids %}<form class="flex-fill" method="post" action="{% url 'payments:create_order' game.slug %}">{% csrf_token %}<button class="btn btn-primary w-100">Buy Now</button></form>
+                {% elif game.pk in owned_ids %}<a class="btn btn-primary flex-fill" href="{% url 'user:report_bug' game.slug %}">Report bug</a>
+                {% else %}<form class="flex-fill" method="post" action="{% url 'user:acquire_game' game.slug %}">{% csrf_token %}<button class="btn btn-primary w-100">Get free demo</button></form>{% endif %}
+              {% elif not user.is_authenticated %}
+                <a class="btn btn-primary flex-fill" href="{% url 'user:login' %}?next={% url 'user:game_detail' game.slug %}">{% if game.sales_enabled %}Buy Now{% else %}Get free demo{% endif %}</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="empty-state"><h2 class="h5">No games match those filters</h2><p class="mb-0">Try another search or clear the genre filter. Published titles will appear here automatically.</p></div></div>
+    {% endfor %}
+  </div>
+
+  {% if games.has_other_pages %}
+    <nav class="mt-4" aria-label="Game pages"><ul class="pagination justify-content-center">
+      {% if games.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort }}&page={{ games.previous_page_number }}">Previous</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ games.number }} of {{ games.paginator.num_pages }}</span></li>
+      {% if games.has_next %}<li class="page-item"><a class="page-link" href="?q={{ search|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort }}&page={{ games.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

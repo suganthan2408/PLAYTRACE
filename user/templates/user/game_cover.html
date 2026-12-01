@@ -1,0 +1,35 @@
+{% load static %}
+{% if game.cover %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% url 'playtrace_admin:protected_upload' kind='cover' object_id=game.pk %}"
+       alt="Cover artwork for {{ game.title }}">
+{% elif game.slug == "neon-drift" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/neon-drift.jpg' %}"
+       alt="Original cover artwork for Neon Drift">
+{% elif game.slug == "echoes-of-the-wild" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/echoes-of-the-wild.jpg' %}"
+       alt="Original cover artwork for Echoes of the Wild">
+{% elif game.slug == "frostbound-tactics" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/frostbound-tactics.jpg' %}"
+       alt="Original cover artwork for Frostbound Tactics">
+{% elif game.slug == "skyforge-arena" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/skyforge-arena.jpg' %}"
+       alt="Original cover artwork for Skyforge Arena">
+{% elif game.slug == "bike-race" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/bike-race.jpg' %}"
+       alt="Original cover artwork for Bike Race">
+{% elif game.slug == "free-fire" %}
+  <img class="{{ cover_class|default:'game-cover' }}" loading="{{ image_loading|default:'lazy' }}"
+       src="{% static 'user/images/game-covers/free-fire.jpg' %}"
+       alt="Original cover artwork for Free Fire">
+{% elif show_placeholder != False %}
+  <div class="{{ cover_class|default:'game-cover' }} game-cover-placeholder" role="img"
+       aria-label="Artwork not provided for {{ game.title }}">
+    PlayTrace · {{ game.get_genre_display|default:"Game" }}
+  </div>
+{% endif %}

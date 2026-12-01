@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }} · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container">
+  <a class="text-decoration-none" href="{% url 'user:store' %}">← Back to store</a>
+  <div class="row g-4 align-items-center mt-2">
+    <div class="col-lg-6">{% include "user/game_cover.html" with game=game cover_class="game-detail-cover" %}</div>
+    <div class="col-lg-6"><div class="eyebrow mb-2">Published game</div><h1 class="display-5 fw-bold">{{ game.title }}</h1>
+      <div class="d-flex flex-wrap gap-2 mb-3">{% if game.genre %}<span class="genre-chip">{{ game.get_genre_display }}</span>{% endif %}{% if game.version %}<span class="genre-chip">Version {{ game.version }}</span>{% endif %}{% if owned %}<span class="genre-chip active">In your library</span>{% endif %}</div>
+      <p class="lead">{{ game.description|linebreaksbr }}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <a class="btn btn-sm btn-outline-light" href="{% url 'engagement:roadmap' game.slug %}">Community roadmap</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'engagement:game_health' game.slug %}">Game health &amp; compatibility</a>
+      </div>
+      <p class="game-meta">This catalog entry provides testing access; it does not launch or distribute a game build.</p>
+      <div class="store-price-row mb-4">{% if game.sales_enabled %}<span class="deal-badge">₹{{ game.price|floatformat:2 }} INR</span><span class="game-meta">Razorpay Test Mode checkout · Ownership follows confirmed capture</span>{% else %}<span class="deal-badge">Free demo</span><span class="game-meta">Demo library access · Report issues after you add it</span>{% endif %}</div>
+      {% if user.is_authenticated and user.role == "USER" %}
+        {% if game.sales_enabled and not is_full_owner %}
+          <form method="post" action="{% url 'payments:create_order' game.slug %}">{% csrf_token %}
+            <button class="btn btn-primary btn-lg">Buy Now · ₹{{ game.price|floatformat:2 }}</button>
+            <p class="small text-muted mt-2">Test Mode only. Your library updates after PlayTrace verifies a captured payment.</p>
+          </form>
+          {% if owned %}<p class="small text-muted">Your existing demo access remains available until your purchase is confirmed.</p>{% endif %}
+        {% elif owned %}
+          <div class="d-flex flex-wrap gap-2">
+            {% if game.access_type == "URL" and game.play_url %}
+              <a class="btn btn-success btn-lg" href="{{ game.play_url }}" target="_blank" rel="noopener noreferrer">Play now ↗</a>
+            {% endif %}
+            <a class="btn btn-primary btn-lg" href="{% url 'user:report_bug' game.slug %}">Report a bug</a>
+            <a class="btn btn-outline-light btn-lg" href="{% url 'user:library' %}">View my library</a>
+          </div>
+          {% if game.access_type == "URL" and game.play_url %}
+            <p class="small text-muted mt-2">PlayTrace does not host game files. Play links open external URLs.</p>
+          {% endif %}
+        {% else %}
+          <form method="post" action="{% url 'user:acquire_game' game.slug %}">{% csrf_token %}
+            <button class="btn btn-primary btn-lg">Get free demo access</button>
+            <p class="small text-muted mt-2">Demo access only. No payment is processed.</p>
+          </form>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <a class="btn btn-primary btn-lg" href="{% url 'user:login' %}?next={{ request.path|urlencode }}">Sign in to get access</a>
+      {% endif %}
+      {% if not owned and user.is_authenticated and user.role == "USER" %}
+        <form method="post" action="{% url 'user:toggle_wishlist' game.slug %}" class="mt-3">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          {% if wishlisted %}
+            <button class="btn btn-sm btn-outline-danger">♡ Remove from wishlist</button>
+          {% else %}
+            <button class="btn btn-sm btn-outline-secondary">♡ Add to wishlist</button>
+          {% endif %}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if screenshots %}
+    <section class="player-section">
+      <h2>Screenshots</h2>
+      <div class="row g-3 mt-1">
+        {% for shot in screenshots %}
+          <div class="col-sm-6 col-lg-3">
+            <figure class="mb-0">
+              <img src="{{ shot.image.url }}" class="img-fluid rounded" alt="{{ shot.caption|default:'Screenshot' }}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:.8rem;border:1px solid #26304a;">
+              {% if shot.caption %}<figcaption class="game-meta mt-1">{{ shot.caption }}</figcaption>{% endif %}
+            </figure>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if game.system_requirements %}
+    <section class="player-section">
+      <h2>System requirements</h2>
+      <div class="card mt-3"><div class="card-body"><pre style="white-space:pre-wrap;font-size:.9rem;color:#d5dbef;margin:0;">{{ game.system_requirements }}</pre></div></div>
+    </section>
+  {% endif %}
+
+  {% if patch_notes %}<section class="player-section"><h2>Latest updates</h2>{% for note in patch_notes %}<article class="card mt-3"><div class="card-body"><span class="game-meta">Version {{ note.release.version }} · {{ note.published_at|date:"M j, Y" }}</span><h3 class="h5 mt-2">{{ note.title }}</h3><p class="mb-0">{{ note.content|linebreaksbr }}</p></div></article>{% endfor %}</section>{% endif %}
+  {% if releases %}<section class="player-section"><h2>Release history</h2><div class="list-group mt-3">{% for release in releases %}<div class="list-group-item d-flex justify-content-between"><span>Version {{ release.version }}</span><small>{{ release.published_at|date:"M j, Y" }}</small></div>{% endfor %}</div></section>{% endif %}
+  {% if related_games %}<section class="player-section"><h2>More games like this</h2><div class="row g-3 mt-1">{% for related in related_games %}<div class="col-sm-6 col-lg-3">  <article class="card game-card">{% include "user/game_cover.html" with game=related %}<div class="card-body"><h3>{{ related.title }}</h3><a class="btn btn-outline-light btn-sm mt-auto" href="{% url 'user:game_detail' related.slug %}">View details</a></div></article></div>{% endfor %}</div></section>{% endif %}
+</div>
+{% endblock %}

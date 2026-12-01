@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Upload a short · PlayTrace{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8"><div class="card border-0 shadow-sm"><div class="card-body p-4 p-lg-5">
+  <div class="eyebrow">CREATOR STUDIO</div><h1 class="h3 mb-1">Upload a clip</h1><p class="text-muted mb-4">Your upload is saved privately as a draft. Review it before publishing to Shorts.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}<div class="mb-3"><label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|join:"; " }}</div>{% endif %}</div>{% endfor %}
+    <div class="small text-muted mb-3">Video files must be MP4 or WebM and no larger than 100 MB.</div>
+    <button class="btn btn-primary" type="submit">Save draft</button><a class="btn btn-outline-light ms-2" href="{% url 'shorts:manage' %}">Cancel</a>
+  </form>
+</div></div></div></div>
+{% endblock %}

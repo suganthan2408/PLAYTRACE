@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ release }} · PlayTrace Admin{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'playtrace_admin:release_list' %}" class="btn btn-sm btn-outline-secondary">← Releases</a>
+</div>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h2 mb-1">Draft release: {{ release }}</h1>
+    <p class="text-muted mb-0">
+      {{ release.game.title }} · Created by {{ release.created_by|default:"unknown" }} · {{ release.created_at|date:"M j, Y" }}
+    </p>
+  </div>
+  <span class="badge text-bg-secondary fs-6">{{ release.get_status_display }}</span>
+</div>
+
+<div class="row g-3">
+  <!-- Left: Builds + Patch notes -->
+  <div class="col-lg-7">
+    <!-- Included builds -->
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Included builds</h2>
+        {% for build in release.builds.all %}
+          <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+            <div>
+              <strong>v{{ build.version }}</strong>
+              {% if build.bug %}<span class="text-muted small ms-2">— {{ build.bug.title }}</span>{% endif %}
+            </div>
+            <span class="badge {% if build.status == 'APPROVED' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+              {{ build.get_status_display }}
+            </span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-3">No builds selected yet. Only QA-approved builds from this game appear below.</p>
+        {% endfor %}
+
+        <form method="post" class="mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_build">
+          <div class="d-flex gap-2">
+            <div class="flex-fill">
+              <label class="visually-hidden" for="build_id">Add approved build</label>
+              <select class="form-select" name="build_id" id="build_id" required>
+                <option value="">— Select an approved build to add —</option>
+                {% for build in builds %}
+                  <option value="{{ build.pk }}">v{{ build.version }}{% if build.bug %} — {{ build.bug.title }}{% endif %}</option>
+                {% empty %}
+                  <option disabled>No approved builds available for this game</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-outline-primary">Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Patch notes -->
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5">Patch notes</h2>
+        {% for note in release.patch_notes.all %}
+          <article class="border-bottom mb-3 pb-3">
+            <h3 class="h6">{{ note.title }}</h3>
+            <p class="mb-0">{{ note.content|linebreaksbr }}</p>
+          </article>
+        {% empty %}
+          <p class="text-muted mb-3">Add at least one patch note before publishing.</p>
+        {% endfor %}
+
+        <h3 class="h6 mt-3">Add patch note</h3>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_note">
+          {% for field in note_form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-outline-primary btn-sm">Add patch note</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Publish gate -->
+  <div class="col-lg-5">
+    <div class="card border-success">
+      <div class="card-body">
+        <h2 class="h5">Publish this release</h2>
+        <p class="small text-muted mb-3">
+          Publishing is irreversible. All requirements must be met:
+        </p>
+        <ul class="small mb-3">
+          <li>At least one QA-approved build is included</li>
+          <li>Every included build has passed QA</li>
+          <li>Every linked fix submission has passed QA</li>
+          <li>At least one patch note exists</li>
+        </ul>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Builds included</span>
+            <strong {% if release.builds.count == 0 %}class="text-danger"{% else %}class="text-success"{% endif %}>
+              {{ release.builds.count }}
+            </strong>
+          </div>
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Patch notes</span>
+            <strong {% if release.patch_notes.count == 0 %}class="text-danger"{% else %}class="text-success"{% endif %}>
+              {{ release.patch_notes.count }}
+            </strong>
+          </div>
+        </div>
+        <form method="post" onsubmit="return confirm('Publish {{ release }}? This will notify all game owners and cannot be undone.')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="publish">
+          <button class="btn btn-success w-100">Publish release &amp; notify owners</button>
+        </form>
+        <p class="small text-muted mt-2 mb-0">Publishing makes patch notes public and sends notifications to all owners of {{ release.game.title }}. It does not deploy game files.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

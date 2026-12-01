@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Edit profile · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container profile-page profile-edit-page">
+  <div class="profile-edit-page-heading">
+    <a class="profile-back-link" href="{% url 'user:profile' %}"><span aria-hidden="true">←</span> Back to profile</a>
+    <span class="eyebrow">ACCOUNT SETTINGS</span>
+    <h1>Edit profile</h1>
+    <p>Update your personal information and account contact details.</p>
+  </div>
+
+  <div class="row g-4 profile-edit-layout">
+    <section class="col-lg-4" aria-labelledby="account-information-title">
+      <div class="profile-account-card">
+        <div class="profile-card-heading">
+          <span class="profile-card-icon" aria-hidden="true">01</span>
+          <div><span class="profile-card-kicker">ACCOUNT</span><h2 id="account-information-title">Account information</h2></div>
+        </div>
+        <dl>
+          <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+          <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
+          <div><dt>Member since</dt><dd>{{ user.date_joined|date:"M j, Y" }}</dd></div>
+        </dl>
+        <p class="profile-account-note">Your username and role are managed separately from these profile details.</p>
+        {% if not user.email_verified_at %}
+          <form class="profile-verification-form" method="post" action="{% url 'user:resend_email_verification' %}">
+            {% csrf_token %}
+            <p>Verify your email to keep your account contact details up to date.</p>
+            <button class="btn btn-sm btn-outline-primary" type="submit">Resend verification email <span aria-hidden="true">→</span></button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="col-lg-8" aria-labelledby="personal-information-title">
+      <form class="card profile-form" method="post">
+        {% csrf_token %}
+        <div class="card-body">
+          <div class="profile-card-heading">
+            <span class="profile-card-icon" aria-hidden="true">02</span>
+            <div>
+              <span class="profile-card-kicker">YOUR DETAILS</span>
+              <h2 id="personal-information-title">Personal information</h2>
+              <p>Keep your name and contact information current.</p>
+            </div>
+          </div>
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+              <div class="{% if field.name == 'bio' %}col-12{% else %}col-md-6{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="profile-form-actions">
+            <a class="btn btn-outline-light" href="{% url 'user:profile' %}">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save profile</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

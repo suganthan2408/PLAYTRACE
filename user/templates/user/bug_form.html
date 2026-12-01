@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Report a bug · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container"><div class="row justify-content-center"><div class="col-xl-9"><div class="card"><div class="card-body p-4 p-lg-5">
+  <div class="eyebrow">HELP IMPROVE THE GAME</div><h1 class="h2 mt-2">{% if game %}Report an issue in {{ game.title }}{% else %}Submit a bug report{% endif %}</h1><p class="text-muted">Share clear steps and what you expected. Reports are visible only to you and authorized staff.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="mb-3">
+      {% if field.field.widget.input_type != "hidden" %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{% endif %}
+      {{ field }}
+      {% if field.name == "evidence" %}<div class="form-text">Optional evidence: PNG, JPG, WEBP, MP4, or WEBM, maximum 10 MB.</div>{% endif %}
+      {% if field.name == "video" %}<div class="form-text">Optional short video: MP4 or WEBM, maximum 10 MB.</div>{% endif %}
+      {% if field.errors %}<div class="text-danger small" role="alert">{{ field.errors }}</div>{% endif %}
+    </div>{% endfor %}
+    <div class="d-flex gap-2"><button class="btn btn-primary btn-lg">Submit report</button>{% if game %}<a class="btn btn-outline-secondary btn-lg" href="{% url 'user:game_detail' game.slug %}">Cancel</a>{% else %}<a class="btn btn-outline-secondary btn-lg" href="{% url 'user:my_bugs' %}">Cancel</a>{% endif %}</div>
+  </form>
+</div></div></div></div></div>
+{% endblock %}

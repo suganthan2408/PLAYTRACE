@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Checkout unavailable · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block content %}
+<div class="store-container">
+  <div class="empty-state">
+    <h1 class="h2">Checkout unavailable</h1>
+    <p>{{ message }}</p>
+    <a class="btn btn-primary" href="{% url 'user:game_detail' game.slug %}">Back to {{ game.title }}</a>
+    <a class="btn btn-outline-light" href="{% url 'payments:history' %}">My Purchases</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Playtests · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div><h1 class="h2 mb-1">Early-access playtests</h1><p class="text-muted mb-0">Request access to approved private builds from game creators.</p></div>
+  {% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'engagement:playtest_create' %}">Create a campaign</a>{% endif %}
+</div>
+<div class="row g-3">
+  {% for campaign in campaigns %}
+    <div class="col-md-6 col-xl-4"><article class="card h-100 border-0 shadow-sm"><div class="card-body">
+      <div class="small text-muted">{{ campaign.game.title }} · Build {{ campaign.build.version }}</div>
+      <h2 class="h5 mt-2"><a href="{% url 'engagement:playtest_detail' campaign.pk %}">{{ campaign.title }}</a></h2>
+      <p>{{ campaign.description|truncatewords:30 }}</p>
+      <small class="text-muted">Up to {{ campaign.max_testers }} testers{% if campaign.closes_at %} · Closes {{ campaign.closes_at }}{% endif %}</small>
+    </div><div class="card-footer bg-transparent"><a class="btn btn-sm btn-outline-primary" href="{% url 'engagement:playtest_detail' campaign.pk %}">View campaign</a></div></article></div>
+  {% empty %}<div class="col-12"><div class="empty-state"><div class="eyebrow">EARLY ACCESS</div><h2 class="h5 mt-2">No open playtests right now</h2><p>Creators’ approved playtest campaigns will appear here when they are open for applications.</p>{% if user.is_authenticated %}<a class="btn btn-primary" href="{% url 'engagement:playtest_create' %}">Create a campaign</a>{% else %}<a class="btn btn-outline-light" href="{% url 'user:login' %}?next={{ request.path|urlencode }}">Sign in</a>{% endif %}</div></div>{% endfor %}
+</div>
+{% endblock %}

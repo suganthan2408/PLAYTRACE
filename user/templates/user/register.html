@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create account · PlayTrace{% endblock %}
+{% block main_class %}player-page{% endblock %}
+{% block extra_css %}<link href="{% static 'user/css/register.css' %}?v=register-20261108-v1" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="store-container register-page">
+  <div class="register-layout">
+    <aside class="register-intro" aria-label="About PlayTrace">
+      <div class="register-brand-mark" aria-hidden="true">PT</div>
+      <div class="register-kicker">YOUR NEXT ADVENTURE STARTS HERE</div>
+      <h2>More than a place to play.</h2>
+      <p class="register-intro-copy">Discover new games, join the community, and help shape what gets better next.</p>
+      <ul class="register-benefits">
+        <li><span aria-hidden="true">01</span><span><strong>Find your next favorite</strong><small>Explore games from independent creators.</small></span></li>
+        <li><span aria-hidden="true">02</span><span><strong>Make every play count</strong><small>Share feedback and follow game updates.</small></span></li>
+        <li><span aria-hidden="true">03</span><span><strong>Meet your people</strong><small>Connect with players and creators.</small></span></li>
+      </ul>
+      <div class="register-note"><span aria-hidden="true">✓</span> Free to join. Your account is always yours.</div>
+    </aside>
+    <section class="register-card" aria-labelledby="register-title">
+      <div class="register-card-heading">
+        <span class="register-step">CREATE YOUR ACCOUNT</span>
+        <h1 id="register-title">Join PlayTrace</h1>
+        <p>Set up your player profile. It only takes a minute.</p>
+      </div>
+      <form class="register-form" method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger register-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="register-field register-field-{{ field.name }}">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% if field.errors %}<div class="register-field-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary register-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="register-signin">Already have an account? <a href="{% url 'user:login' %}">Sign in</a></p>
+      <p class="register-security"><span aria-hidden="true">▣</span> Your password is stored securely and never shown publicly.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

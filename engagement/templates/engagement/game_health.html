@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ game.title }} health · PlayTrace{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-xl-7">
+    <h1 class="h2">{{ game.title }} health and incidents</h1>
+    <p class="text-muted">Community reports are visible to players; updates are managed by the game team.</p>
+    <div class="list-group mb-4">
+      {% for incident in incidents %}
+        <article class="list-group-item">
+          <div class="d-flex justify-content-between gap-3"><strong>{{ incident.title }}</strong><span class="badge text-bg-{% if incident.severity == 'CRITICAL' %}danger{% elif incident.severity == 'MAJOR' %}warning{% else %}secondary{% endif %}">{{ incident.get_severity_display }}</span></div>
+          <div class="small text-muted">{{ incident.get_status_display }} · Reported {{ incident.started_at }}</div>
+          <p class="mb-2 mt-2">{{ incident.details|linebreaksbr }}</p>
+          {% if manager %}<form method="post" action="{% url 'engagement:incident_update' incident.pk %}" class="d-flex gap-2">{% csrf_token %}<select name="status" class="form-select form-select-sm">{% for value,label in incident_statuses %}<option value="{{ value }}" {% if incident.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary">Update incident</button></form>{% endif %}
+        </article>
+      {% empty %}<div class="list-group-item text-muted">No active or historical incidents have been reported.</div>{% endfor %}
+    </div>
+    {% if user.is_authenticated %}<form method="post" class="card border-0 shadow-sm"><div class="card-header"><h2 class="h5 mb-0">Report a service incident</h2></div><div class="card-body">{% csrf_token %}{{ form.as_p }}<button class="btn btn-warning">Submit incident</button></div></form>{% endif %}
+  </div>
+  <aside class="col-xl-5">
+    <div class="card border-0 shadow-sm mb-4"><div class="card-header"><h2 class="h5 mb-0">Compatibility and accessibility reports</h2></div>
+      <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Platform</th><th>Result</th><th>Reports</th></tr></thead><tbody>
+        {% for row in compatibility %}<tr><td>{{ row.platform }}</td><td>{{ row.outcome }}</td><td>{{ row.reports }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">No reports yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% if user.is_authenticated %}<form method="post" action="{% url 'engagement:compatibility_submit' game.slug %}" class="card-body border-top">{% csrf_token %}
+        <div class="mb-2"><label class="form-label" for="platform">Platform / device</label><input id="platform" name="platform" maxlength="80" required class="form-control" placeholder="Windows 11 / RTX 4070"></div>
+        <div class="mb-2"><label class="form-label" for="outcome">Compatibility</label><select id="outcome" name="outcome" class="form-select"><option value="WORKS">Works</option><option value="LIMITED">Limited</option><option value="BROKEN">Broken</option></select></div>
+        <div class="mb-2"><label class="form-label" for="accessibility_notes">Accessibility notes</label><textarea id="accessibility_notes" name="accessibility_notes" maxlength="1000" rows="3" class="form-control"></textarea></div>
+        <button class="btn btn-outline-primary">Save report</button>
+      </form>{% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

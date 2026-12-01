@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Live and upcoming · PlayTrace{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div><div class="eyebrow">PLAYTRACE LIVE</div><h1 class="h3 mb-0">Live now</h1></div>
+  {% if user.is_authenticated %}<div class="d-flex gap-2"><a class="btn btn-outline-light" href="{% url 'streams:my_channel' %}">My channel</a><a class="btn btn-primary" href="{% url 'streams:create_channel' %}">Become a creator</a></div>{% endif %}
+</div>
+<form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body"><div class="row g-3 align-items-end">
+  <div class="col-md-7"><label for="stream-search" class="form-label small text-uppercase text-muted">Search streams</label><input id="stream-search" type="search" name="q" value="{{ search }}" class="form-control" placeholder="Search live titles"></div>
+  <div class="col-md-3"><label for="stream-category" class="form-label small text-uppercase text-muted">Category</label><input id="stream-category" type="text" name="category" value="{{ selected_category }}" class="form-control" placeholder="Any category"></div>
+  <div class="col-md-2"><button class="btn btn-outline-light w-100" type="submit">Filter</button></div>
+</div></div></form>
+<div class="row g-4">
+  {% for session in live_streams %}<div class="col-md-6 col-xl-4"><article class="card border-0 shadow-sm h-100">
+    {% if session.thumbnail %}<img src="{{ session.thumbnail.url }}" class="card-img-top" alt="Stream thumbnail for {{ session.title }}" style="aspect-ratio:16/9;object-fit:cover;">{% else %}<div class="bg-dark d-flex align-items-center justify-content-center text-muted" style="aspect-ratio:16/9;">LIVE</div>{% endif %}
+    <div class="card-body d-flex flex-column"><div class="d-flex justify-content-between align-items-start gap-2"><h2 class="h5 mb-1">{{ session.title }}</h2><span class="badge text-bg-danger">LIVE</span></div>
+      <div class="small text-muted mb-3">{% if session.channel %}<a class="text-decoration-none" href="{% url 'streams:creator_channel' session.channel.slug %}">{% endif %}{{ session.creator.username }}{% if session.channel %}</a>{% endif %}{% if session.game %} · {{ session.game.title }}{% endif %}</div>
+      {% if session.category %}<div class="small text-muted mb-3">{{ session.category }}</div>{% endif %}<a class="btn btn-outline-light mt-auto" href="{% url 'streams:stream_detail' session.pk %}">Watch stream</a>
+    </div>
+  </article></div>{% empty %}<div class="col-12"><div class="empty-state">{% if search or selected_category %}<div class="eyebrow">NO MATCHES</div><h2 class="h5 mt-2">No live streams match these filters</h2><p>Try a different title or category, or clear your filters.</p><a class="btn btn-outline-light" href="{% url 'streams:discover' %}">Clear filters</a>{% else %}<div class="eyebrow">PLAYTRACE LIVE</div><h2 class="h5 mt-2">No creators are live right now</h2><p>Check the schedule below for upcoming streams, or come back later.</p><a class="btn btn-outline-light" href="{% url 'events:discover' %}">Explore community events</a>{% endif %}</div></div>{% endfor %}
+</div>
+<section class="mt-5"><div class="mb-3"><div class="eyebrow">UP NEXT</div><h2 class="h4 mb-0">Scheduled streams</h2></div><div class="list-group">
+  {% for session in upcoming %}<a class="list-group-item list-group-item-action bg-transparent text-reset border-secondary d-flex flex-column flex-sm-row justify-content-between gap-2" href="{% url 'streams:stream_detail' session.pk %}"><span><strong>{{ session.title }}</strong><span class="text-muted"> · {{ session.creator.username }}</span></span><time class="small text-muted" datetime="{{ session.scheduled_at|date:'c' }}">{{ session.scheduled_at|date:"M d, Y · H:i" }}</time></a>
+  {% empty %}<div class="empty-state empty-state--compact"><h3 class="h6">No upcoming streams scheduled</h3><p>Creator schedules will appear here when streams are announced.</p></div>{% endfor %}
+</div></section>
+{% endblock %}

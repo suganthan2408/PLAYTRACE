@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Messages · PlayTrace{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <div class="eyebrow">MESSAGES</div>
+    <h1 class="h3 mt-2">Inbox</h1>
+    <form method="get" class="mt-3">
+      <div class="input-group">
+        <input class="form-control" type="search" name="q" value="{{ query|default:'' }}" placeholder="Search conversations or messages">
+        <button class="btn btn-outline-light" type="submit">Search</button>
+      </div>
+    </form>
+    {% if memberships %}
+      <div class="list-group mt-4">
+        {% for membership in memberships %}
+          {% with conversation=membership.conversation %}
+            <a class="list-group-item list-group-item-action bg-transparent border-secondary rounded mb-2" href="{% url 'social:conversation' conversation.pk %}">
+              <div class="d-flex justify-content-between align-items-center gap-3">
+                <div>
+                  <div class="fw-semibold">
+                    {% for member in conversation.memberships.all %}
+                      {% if member.user != request.user %}
+                        {{ member.user.username }}
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  <div class="text-muted small">{{ conversation.updated_at|date:"M j, Y H:i" }}</div>
+                  {% if conversation.messages.last %}
+                    <div class="text-muted small mt-1">{{ conversation.messages.last.body|truncatechars:60 }}</div>
+                  {% endif %}
+                </div>
+                {% if membership.unread_count %}
+                  <span class="badge rounded-pill text-bg-primary">{{ membership.unread_count }}</span>
+                {% endif %}
+              </div>
+            </a>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state mt-4">
+        {% if query %}
+          <div class="eyebrow">NO MATCHES</div>
+          <h2 class="h5 mt-2">No conversations match that search</h2>
+          <p>Try a different name or message, or clear your search to see your full inbox.</p>
+          <a class="btn btn-outline-light" href="{% url 'social:inbox' %}">Clear search</a>
+        {% else %}
+          <div class="eyebrow">DIRECT MESSAGES</div>
+          <h2 class="h5 mt-2">Your conversations start here</h2>
+          <p>Visit a player’s profile in a community to start a conversation. Your messages will be saved here.</p>
+          <a class="btn btn-primary" href="{% url 'community:discover' %}">Explore communities</a>
+          <a class="btn btn-outline-light" href="{% url 'social:friends' %}">View friends</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

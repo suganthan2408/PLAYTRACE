@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.http import FileResponse
 
+
 from admin.forms import (
     AccountForm,
     BugTriageForm,
@@ -38,6 +39,12 @@ from admin.notifications import notify_bug_comment, notify_user
 from admin.workflow import record_audit
 from payments.models import PaymentTransaction
 from user.models import User
+from engagement.services import record_activity
+from streams.services import (
+    NativeStreamingServiceError,
+    remove_native_path,
+    remove_native_stream,
+)
 
 
 def admin_required(view):
@@ -362,10 +369,20 @@ def build_detail(request, build_id):
                         bug.save(update_fields=("status", "updated_at"))
                         if decision == QAReview.Decision.PASS:
                             BugActivity.objects.create(
-                            bug=bug,
-                            actor=request.user,
-                            message=f"QA {decision.lower()}: {feedback[:180]}",
-                        )
+                                bug=bug,
+                                actor=request.user,
+                                message=f"QA {decision.lower()}: {feedback[:180]}",
+                            )
+                            record_activity(
+                                bug.reporter,
+                                "bug_verified",
+                                f"bug:{bug.pk}:verified",
+                            )
+                            record_activity(
+                                build.submitter,
+                                "fix_approved",
+                                f"fix:{build.fix_submission.pk}:approved",
+                            )
                         if bug.reporter_id:
                             notify_user(
                                 bug.reporter,
@@ -603,7 +620,7 @@ def creator_channels(request):
 @admin_required
 @require_POST
 def creator_channel_status(request, channel_id):
-    from streams.models import CreatorChannel
+    from streams.models import CreatorChannel, LiveSession
     channel = get_object_or_404(CreatorChannel, pk=channel_id)
     action = request.POST.get("action")
     reason = request.POST.get("reason", "").strip()
@@ -611,14 +628,72 @@ def creator_channel_status(request, channel_id):
         messages.error(request, "A reason is required.")
         return redirect("playtrace_admin:creator_channels")
     if action == "suspend":
+        cleanup_failed = False
+        sessions = LiveSession.objects.filter(
+            channel=channel,
+            status__in=(
+                LiveSession.Status.STARTING,
+                LiveSession.Status.LIVE,
+                LiveSession.Status.ENDED,
+            ),
+        )
+        for session in sessions:
+            if session.provider == LiveSession.Provider.NATIVE:
+                try:
+                    remove_native_stream(session)
+                except NativeStreamingServiceError:
+                    cleanup_failed = True
+                else:
+                    session.native_path = None
+                    session.native_publish_token = ""
+                    session.native_playback_url = ""
+                    session.native_hls_url = ""
+                if cleanup_failed:
+                    session.native_publish_token = ""
+                    session.native_playback_url = ""
+                    session.native_hls_url = ""
+            for source in session.co_stream_invitations.select_related("source"):
+                source_record = getattr(source, "source", None)
+                if not source_record or not source_record.path:
+                    continue
+                try:
+                    remove_native_path(source_record.path)
+                except NativeStreamingServiceError:
+                    cleanup_failed = True
+                else:
+                    source_record.status = "REVOKED"
+                    source_record.publish_token = ""
+                    source_record.save(update_fields=("status", "publish_token"))
+            session.status = LiveSession.Status.ENDED
+            session.ended_at = timezone.now()
+            session.save(update_fields=("status", "ended_at", "native_path", "native_publish_token", "native_playback_url", "native_hls_url"))
         channel.is_active = False
+        channel.is_live = False
         channel.save()
-        record_audit(request.user, "creator_channel_suspend", "creator_channel", channel.pk, reason)
-        messages.success(request, f"Channel '{channel.name}' suspended.")
+        record_audit(request.user, "creator_channel_suspended", "creator_channel", channel.pk, reason)
+        if cleanup_failed:
+            messages.error(request, f"Channel '{channel.name}' was suspended, but native resources could not be stopped.")
+        else:
+            messages.success(request, f"Channel '{channel.name}' suspended.")
     elif action == "reactivate":
+        live_native_sessions = LiveSession.objects.filter(
+            channel=channel,
+            provider=LiveSession.Provider.NATIVE,
+            native_path__isnull=False,
+            native_playback_url__isnull=False,
+        ).exclude(native_playback_url="")
+        pending_source_cleanup = any(
+            invitation.source.status == "PROVISIONED"
+            for session in LiveSession.objects.filter(channel=channel)
+            for invitation in session.co_stream_invitations.select_related("source")
+            if hasattr(invitation, "source")
+        )
+        if live_native_sessions.exists() or pending_source_cleanup:
+            messages.error(request, "Channel cannot be reactivated until native cleanup succeeds.")
+            return redirect("playtrace_admin:creator_channels")
         channel.is_active = True
         channel.save()
-        record_audit(request.user, "creator_channel_reactivate", "creator_channel", channel.pk, reason)
+        record_audit(request.user, "creator_channel_reactivated", "creator_channel", channel.pk, reason)
         messages.success(request, f"Channel '{channel.name}' reactivated.")
     else:
         messages.error(request, "Unknown action.")

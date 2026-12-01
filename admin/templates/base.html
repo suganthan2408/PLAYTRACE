@@ -128,8 +128,8 @@
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'community' or request.resolver_match.namespace == 'lfg' or request.resolver_match.namespace == 'parties' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Communities</a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="{% url 'community:discover' %}">Discover Communities</a></li>
-            <li><a class="dropdown-item" href="{% url 'community:my_servers' %}">Servers</a></li>
+            <li><a class="dropdown-item" href="/servers/">Discover Communities</a></li>
+            <li><a class="dropdown-item" href="/servers/my-servers/">Servers</a></li>
             <li><a class="dropdown-item" href="{% url 'community:channels' %}">Channels</a></li>
             <li><a class="dropdown-item" href="{% url 'streams:discover' %}">Live Streams</a></li>
             <li><a class="dropdown-item" href="{% url 'shorts:feed' %}">Shorts</a></li>

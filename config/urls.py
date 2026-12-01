@@ -3,6 +3,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from user.views import VerifiedTokenObtainPairView, VerifiedTokenRefreshView
 
@@ -12,6 +13,8 @@ urlpatterns = [
     path("developer/", include("developer.urls", namespace="developer")),
     path("payments/", include("payments.urls", namespace="payments")),
     path("community/", include("community.urls", namespace="community")),
+    path("servers/", RedirectView.as_view(pattern_name="community:discover", permanent=False)),
+    path("servers/my-servers/", RedirectView.as_view(pattern_name="community:my_servers", permanent=False)),
     path("engagement/", include("engagement.urls", namespace="engagement")),
     path("events/", include("events.urls", namespace="events")),
     path("lfg/", include("lfg.urls", namespace="lfg")),
